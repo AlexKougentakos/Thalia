@@ -64,6 +64,7 @@ impl cxx_qt::Initialize for qobject::Core {
         // logins stay alive while the app is open, timer or not
         app::RUNTIME.spawn(crate::keepalive::in_app());
         app::RUNTIME.spawn(crate::tvserver::apply());
+        app::RUNTIME.spawn(crate::remote::start());
         tracing::info!("core up");
     }
 }

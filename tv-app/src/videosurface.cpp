@@ -63,10 +63,6 @@ const wp_image_description_v1_listener kDescription = {
         auto *p = static_cast<Pending *>(data);
         p->done = p->ok = true;
     },
-    [](void *data, wp_image_description_v1 *, uint32_t, uint32_t) {
-        auto *p = static_cast<Pending *>(data);
-        p->done = p->ok = true;
-    },
 };
 
 // an output's own description: kwin keeps gamma 2.2 for hdr outputs and says it with the
@@ -437,10 +433,11 @@ void VideoSurface::renderLoop()
         return;
     }
     eglBindAPI(EGL_OPENGL_API);
+    const EGLint bits = qEnvironmentVariable("NOONIX_VIDEO_BITS") == QLatin1String("8") ? 8 : 10;
     const EGLint want[] = {
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
         EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT,
-        EGL_RED_SIZE, 10, EGL_GREEN_SIZE, 10, EGL_BLUE_SIZE, 10,
+        EGL_RED_SIZE, bits, EGL_GREEN_SIZE, bits, EGL_BLUE_SIZE, bits,
         EGL_NONE,
     };
     EGLConfig configs[64];
@@ -451,20 +448,28 @@ void VideoSurface::renderLoop()
         EGLint r = 0, a = 0;
         eglGetConfigAttrib(dpy, configs[i], EGL_RED_SIZE, &r);
         eglGetConfigAttrib(dpy, configs[i], EGL_ALPHA_SIZE, &a);
-        if (r == 10 && a <= 2)
+        if (r == bits && a <= (bits == 8 ? 0 : 2))
             config = configs[i];
     }
     if (!config) {
         // never eglTerminate, the egl display is shared with qt
-        qCWarning(lcVideo, "no 10-bit EGL config");
+        qCWarning(lcVideo, "no %d-bit EGL config", int(bits));
         return;
     }
-    const EGLint ctxAttr[] = {
-        EGL_CONTEXT_MAJOR_VERSION, 4, EGL_CONTEXT_MINOR_VERSION, 3,
-        EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT,
-        EGL_NONE,
-    };
-    EGLContext ctx = eglCreateContext(dpy, config, EGL_NO_CONTEXT, ctxAttr);
+    EGLContext ctx = EGL_NO_CONTEXT;
+    static const EGLint eglVersions[][2] = {{4, 3}, {4, 2}, {3, 3}};
+    for (const auto &v : eglVersions) {
+        const EGLint ctxAttr[] = {
+            EGL_CONTEXT_MAJOR_VERSION, v[0], EGL_CONTEXT_MINOR_VERSION, v[1],
+            EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT,
+            EGL_NONE,
+        };
+        ctx = eglCreateContext(dpy, config, EGL_NO_CONTEXT, ctxAttr);
+        if (ctx != EGL_NO_CONTEXT) {
+            qCInfo(lcVideo, "OpenGL %d.%d context", int(v[0]), int(v[1]));
+            break;
+        }
+    }
     QSize size;
     {
         std::lock_guard lock(m_mutex);
@@ -498,7 +503,7 @@ void VideoSurface::renderLoop()
         qCWarning(lcVideo, "glass grab unavailable");
     int sinceGrab = 0;
     bool glassLogged = false;
-    qCInfo(lcVideo, "render thread up: %dx%d 10-bit", size.width(), size.height());
+    qCInfo(lcVideo, "render thread up: %dx%d %d-bit", size.width(), size.height(), int(bits));
     QMetaObject::invokeMethod(this, &VideoSurface::renderReady, Qt::QueuedConnection);
 
     for (;;) {

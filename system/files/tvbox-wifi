@@ -1,0 +1,5 @@
+#!/bin/sh
+# Keeps the box online: while there is no network, look for the Wi-Fi again every few seconds.
+while :; do
+  if ! ip route show default | grep -q .; then nmcli -w 6 dev wifi rescan >/dev/null 2>&1; sleep 3; ip route show default | grep -q . || nmcli -w 15 con up home >/dev/null 2>&1; sleep 2; else sleep 15; fi
+done

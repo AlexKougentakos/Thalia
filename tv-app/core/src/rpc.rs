@@ -66,6 +66,7 @@ pub async fn dispatch(method: &str, args: Value) -> Result<Value> {
         "home" | "progress" | "tmdb" | "playback" | "match" => media::call(method, &args).await,
         "addons" | "streams" | "extensions" | "patterns" | "sources" => sources::call(method, &args).await,
         "library" | "shares" | "local" => library::call(method, &args).await,
+        "remote" => crate::remote::ui(method, args).await,
         _ => general(method, args).await,
     }
 }

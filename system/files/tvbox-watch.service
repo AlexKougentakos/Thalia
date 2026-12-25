@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the TV interface
+After=tvbox.service
+[Service]
+ExecStart=/usr/local/sbin/tvbox-watch
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

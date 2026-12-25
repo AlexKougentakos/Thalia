@@ -1,0 +1,9 @@
+[Unit]
+Description=Keeps the TV on 1080p
+After=tvbox.service
+[Service]
+ExecStart=/usr/local/sbin/tvbox-screen
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

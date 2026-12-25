@@ -71,6 +71,9 @@ FocusScope {
         keys.forceActiveFocus()
         Input.swallowKey()
     }
+    onVisibleChanged: win.phoneAsks(pa, visible)
+    function phoneField() { return { kind: "name", title: editId ? qsTr("Edit Profile") : qsTr("New Profile"), placeholder: qsTr("Name"), text: name, max: 20 } }
+    function phoneType(t, enter) { if (t !== null) name = t.slice(0, 20); if (enter) create() }
     // names start with a capital, like on a phone
     onNameChanged: kb.shift = name === ""
     // it fades in as one, never measured or lifted on screen: with the phone's keyboard, that comes

@@ -21,6 +21,7 @@ static bool held = false;
 // org.freedesktop.ScreenSaver (kde, gnome, xfce...): the cookie lifts it; the bus drops it if we die
 static quint32 cookie = 0;
 static bool asking = false;
+static bool refused = false;
 
 static QDBusMessage saver(const QString &method)
 {
@@ -32,7 +33,7 @@ static void apply()
 {
     if (asking)
         return;
-    if (held && !cookie) {
+    if (held && !cookie && !refused) {
         QDBusMessage m = saver(QStringLiteral("Inhibit"));
         m << QStringLiteral("noonix-tv") << QStringLiteral("Playing a video");
         asking = true;
@@ -43,6 +44,8 @@ static void apply()
             asking = false;
             if (!r.isError())
                 cookie = r.value();
+            else
+                refused = true;
             apply(); // it may have stopped meanwhile
         });
     } else if (!held && cookie) {
@@ -59,6 +62,9 @@ void set(bool on)
     if (on == held)
         return;
     held = on;
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    refused = false;
+#endif
 #if defined(Q_OS_ANDROID)
     QNativeInterface::QAndroidApplication::runOnAndroidMainThread([on] {
         QJniObject activity = QJniObject(QNativeInterface::QAndroidApplication::context());

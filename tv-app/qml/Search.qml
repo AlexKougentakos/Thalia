@@ -102,6 +102,10 @@ FocusScope {
         }
         return out
     }
+    readonly property bool phoneAsk: osk && activeFocus && (zone === "keys" || zone === "suggestions")
+    onPhoneAskChanged: win.phoneAsks(search, phoneAsk)
+    function phoneField() { return { kind: "search", title: qsTr("Search"), placeholder: qsTr("Movies and shows"), text: query, max: 200, empty: true } }
+    function phoneType(t, enter) { if (t !== null) query = t.slice(0, 200); if (enter) focusRows(0) }
     signal open(var item)
     signal menu(var item, string rowId, rect at)
     signal upFromTop()

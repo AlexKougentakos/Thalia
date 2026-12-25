@@ -73,6 +73,7 @@ Window {
     property bool retried: false
     property string autoReq: ""
     property bool setupDone: true
+    Timer { interval: 600000; repeat: true; running: true; onTriggered: Api.call("library.scan", {}) }
     property bool autoLogin: false       // off: "who's watching?" after the launch splash
     property bool matchTipOff: true      // "don't show again" on the match tip (settings say otherwise)
     property int skipSecs: 10            // how long a skip button stays up unpressed (0: until its part ends)
@@ -122,6 +123,7 @@ Window {
         })
         Api.call("settings.app", {}, function (ok, d) {
             if (ok) win.autoLogin = !!d.auto_login
+            if (ok && WebTrailer.mute === true) { Player.setVolume(typeof d.tv_volume === "number" ? d.tv_volume : 50); Player.setMuted(d.tv_sound !== true) }
             if (ok) win.matchTipOff = !!d.match_tip_off
             if (ok && typeof d.skip_secs === "number") win.skipSecs = d.skip_secs
             if (ok && typeof d.next_secs === "number") win.nextSecs = d.next_secs
@@ -689,6 +691,103 @@ Window {
             var r = win.removals, any = false
             for (var k in r) if (r[k].done) { delete r[k]; any = true }
             if (any) { win.setRemovals(r); win.refreshLists() }
+        }
+    }
+
+    // ---- the phone app (core/src/remote.rs)
+    property bool phoneOn: false
+    PhoneCard { id: phoneCard; anchors.fill: parent; z: 40; room: !win.playing && !splash.visible }
+    Timer { interval: 1000; repeat: true; running: win.phoneOn; triggeredOnStart: true; onTriggered: win.phoneState() }
+    Timer { id: phoneSoon; interval: 120; onTriggered: win.phoneState() }
+    // what's asking for text on the tv (KeyEntry, ProfileAdd, Search): the phone's keyboard comes up for it.
+    // a new number each time, so letters on their way never land in the next one
+    property var phoneBox: null
+    property double phoneBoxId: Date.now()
+    function phoneAsks(box, on) {
+        if (on) { phoneBox = box; phoneBoxId++ }
+        else if (phoneBox === box) phoneBox = null
+        if (phoneOn) phoneSoon.restart()
+    }
+    Timer { id: phoneTiming; interval: 1500; onTriggered: if (win.playing) Api.call("match.offset", { ms: Math.round(Player.subDelay * 1000) }, function () {}) }
+    function phoneTrack(list, id) { return (list || []).filter(function (t) { return t.id === id })[0] || null }
+    function phoneState() {
+        var it = Player.item || {}, on = win.playing, busy = finder.active === true
+        Api.call("remote.state", {
+            typing: phoneBox && !on ? Object.assign({ id: phoneBoxId }, phoneBox.phoneField()) : null, subDelay: Player.subDelay, subSize: Player.subSize,
+            setup: !win.setupDone || setupView.visible, playing: on, state: Player.state, title: it.title || "", sub: it.subtitle || (it.year ? String(it.year) : ""),
+            art: it.still || it.backdrop || "", position: Player.position, duration: Player.duration, paused: Player.paused, buffering: Player.buffering,
+            volume: Player.volume, muted: Player.muted, audio: on ? Player.audioTracks : [], subs: on ? Player.subtitleTracks : [],
+            next: on && !!Player.next && Object.keys(Player.next).length > 0, finding: busy, problem: problem.visible ? problem.title : ""
+        })
+    }
+    function phonePlay(d) {
+        if (problem.visible) problem.visible = false
+        if (sources.visible) sources.visible = false
+        if (menuPopup.visible) menuPopup.visible = false
+        if (profilePicker.visible) profilePicker.close()
+        startPlay(d.target, d.stream || null, d.from || null)
+    }
+    function phoneSound(on) {
+        Api.call("settings.setApp", { key: "tv_sound", value: on })
+    }
+    function phoneDo(d) {
+        var a = d.act
+        if (a === "key") Remote.Key(String(d.button || ""))
+        else if (a === "type") {
+            if (win.phoneBox && d.id === win.phoneBoxId)
+                win.phoneBox.phoneType(typeof d.text === "string" ? d.text.replace(/[\x00-\x1f\x7f]/g, "") : null, d.enter === true)
+        }
+        else if (a === "home") {
+            if (!win.setupDone || setupView.visible) return
+            if (win.playing) win.stopPlayback()
+            if (finder.active) win.cancelFind()
+            if (profilePicker.visible) profilePicker.close()
+            win.detailStack = []; win.page = "home"; win.focusPage()
+        }
+        else if (a === "play") {
+            if (!win.setupDone || setupView.visible) return
+            if (win.playing) { win.stopPlayback(); Qt.callLater(function () { win.phonePlay(d) }) } else win.phonePlay(d)
+        }
+        else if (a === "volume") {
+            var v = Math.max(0, Math.min(100, Number(d.v) || 0))
+            Player.setVolume(v)
+            Api.call("settings.setApp", { key: "tv_volume", value: v })
+            if (v > 0) win.phoneSound(true)
+        }
+        else if (a === "mute") { Player.setMuted(d.on === true); win.phoneSound(d.on !== true) }
+        else if (!win.playing) return
+        else if (a === "toggle") Player.togglePause()
+        else if (a === "pause") Player.setPaused(true)
+        else if (a === "resume") Player.setPaused(false)
+        else if (a === "seek") Player.seek(Number(d.by) || 0)
+        else if (a === "seekTo") Player.seekTo(Number(d.to) || 0)
+        else if (a === "stop") win.stopPlayback()
+        else if (a === "next") Player.playNext()
+        // kept for the show's next episodes, like a pick in the tv's own menu
+        else if (a === "audio") {
+            var au = win.phoneTrack(Player.audioTracks, Number(d.id))
+            if (!au) return
+            Player.setAudioTrack(au.id)
+            Api.call("playback.trackPick", { kind: "audio", lang: au.lang || "" }, function () {})
+        }
+        else if (a === "sub") {
+            var st = win.phoneTrack(Player.subtitleTracks, Number(d.id))
+            Player.setSubtitleTrack(st ? st.id : 0)
+            Api.call("playback.trackPick", { kind: "sub", off: !st, track: st }, function () {})
+        }
+        else if (a === "subPick") tracks.pickAll({ key: String(d.key || ""), track: typeof d.track === "number" ? d.track : undefined, lang: String(d.lang || "") })
+        else if (a === "subOther") Api.call("match.rate", { verdict: "bad", reason: "sync" }, function () { win.nextSubs("sync") })
+        else if (a === "subDelay") { Player.setSubDelay(Math.max(-60, Math.min(60, Number(d.v) || 0))); phoneTiming.restart() }
+        else if (a === "subSize") { if (tracks.sizes.indexOf(Number(d.v)) >= 0) Player.setSubSize(Number(d.v)) }
+        phoneSoon.restart()
+    }
+    Connections {
+        target: Api
+        function onPushed(name, d) {
+            if (name === "remote.do") win.phoneDo(d)
+            else if (name === "remote.active") win.phoneOn = d.on === true
+            else if (name === "remote.pair") phoneCard.show(d.code)
+            else if (name === "remote.paired") phoneCard.paired()
         }
     }
 

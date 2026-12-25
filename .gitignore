@@ -1,0 +1,12 @@
+/private/
+/out/
+*.apk
+*.keystore
+*.log
+*.img
+*.img.gz
+*.nmconnection
+.env
+.boot
+.ok
+out/

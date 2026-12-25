@@ -1,0 +1,17 @@
+#!/bin/sh
+# Keeps the TV on 1080p. This TV asks for 720p (its "preferred" format) but showed "no signal" with it.
+# Looks when the TV is plugged in, when the interface restarts, and every 30 s in case it missed either.
+H=/sys/class/drm/card0-HDMI-A-1; WANT=1920x1080
+rr() { S=$(ls /run/user/$(id -u tv) 2>/dev/null | grep -E '^wayland-[0-9]+$' | head -1); [ -n "$S" ] && XDG_RUNTIME_DIR=/run/user/$(id -u tv) WAYLAND_DISPLAY=$S timeout 5 setpriv --reuid tv --regid tv --init-groups wlr-randr "$@" 2>/dev/null; }
+now() { rr --output HDMI-A-1 | awk '/^[^ ]/{o=($1=="HDMI-A-1")} o&&/current/{print $1;exit}'; }
+seen=; n=0
+while sleep 2; do
+  n=$((n+1)); [ "$(cat $H/status 2>/dev/null)" = connected ] || { seen=; continue; }
+  key="$(cat $H/enabled) $(pgrep -x cage)"
+  [ "$key" = "$seen" ] && [ $((n%15)) -ne 0 ] && continue
+  m=$(now); [ -n "$m" ] || continue
+  if [ "$m" != $WANT ] && grep -qx $WANT $H/modes; then
+    rr --output HDMI-A-1 --mode ${WANT}@60 >/dev/null && echo "TV was on $m, now $(now)"
+  fi
+  [ "$(now)" = $WANT ] || ! grep -qx $WANT $H/modes && seen=$key
+done

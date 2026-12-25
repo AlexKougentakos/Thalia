@@ -1,0 +1,6 @@
+#!/bin/sh
+# tvbox-sound on [level 0.0-1.0] | off   - the box's own output level (the player stays muted until a phone turns the sound on)
+F=/etc/wireplumber/wireplumber.conf.d/10-silent.conf
+case "$1" in on) L=${2:-1.0};; off) L=0.0;; *) echo "usage: tvbox-sound on [level]|off"; exit 1;; esac
+printf 'wireplumber.settings = {\n  device.routes.default-sink-volume = %s\n}\n' "$L" > $F
+systemctl stop tvbox; systemctl stop user@$(id -u tv); rm -f /home/tv/.local/state/wireplumber/default-routes /card/tvdata/state/wireplumber/default-routes; sync; systemctl start tvbox; echo "sound $1, level $L"

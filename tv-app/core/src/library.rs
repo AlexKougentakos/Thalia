@@ -20,6 +20,15 @@ const SKIP_DIRS: &[&str] = &["sample", "samples", "extras", "featurettes", "trai
 static SCANNING: AtomicBool = AtomicBool::new(false);
 
 pub async fn folders() -> Vec<String> {
+    let mut list = saved_folders().await;
+    list.retain(|f| !crate::realdebrid::is(f));
+    if crate::realdebrid::on() {
+        list.push(crate::realdebrid::ROOT.into());
+    }
+    list
+}
+
+async fn saved_folders() -> Vec<String> {
     store::with(|c| store::get_setting(c, "app", "library_folders"))
         .await
         .ok()
@@ -369,7 +378,7 @@ async fn scan_inner() -> Result<()> {
     let now = store::now();
     // what's new or changed since the last scan
     let known: std::collections::HashMap<String, (i64, i64)> = store::with(|c| {
-        let mut st = c.prepare("select path, size, mtime from library_files")?;
+        let mut st = c.prepare("select path, size, mtime from library_files where tmdb is not null")?;
         let rows = st.query_map([], |r| Ok((r.get::<_, String>(0)?, (r.get::<_, i64>(1)?, r.get::<_, i64>(2)?))))?;
         Ok(rows.filter_map(|r| r.ok()).collect())
     })
@@ -563,6 +572,12 @@ pub fn streams(c: &Connection, kind: &str, tmdb: i64, season: Option<i64>, episo
             s.url = Some(path);
             s.local = true;
             s.exact = true;
+            // comes over the internet: ranked for what this device plays, like an addon's
+            if crate::realdebrid::is(s.url.as_deref().unwrap_or("")) {
+                s.addon = "Real-Debrid".into();
+                s.local = false;
+                s.cached = Some(true);
+            }
             s
         })
         .collect())

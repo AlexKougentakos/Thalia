@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep the Wi-Fi connected
+After=NetworkManager.service
+[Service]
+ExecStart=/usr/local/sbin/tvbox-wifi
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

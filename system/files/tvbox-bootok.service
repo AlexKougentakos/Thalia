@@ -1,0 +1,8 @@
+[Unit]
+Description=Mark this start as good
+After=tvbox.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tvbox-bootok
+[Install]
+WantedBy=multi-user.target

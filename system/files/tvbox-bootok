@@ -1,0 +1,6 @@
+#!/bin/sh
+# The TV interface has been up for a while: tell the boot loader this start was good.
+sleep 20; for i in $(seq 1 12); do pgrep -x noonix-tv >/dev/null && break; sleep 5; done; pgrep -x noonix-tv >/dev/null || exit 1
+M=$(mktemp -d); D=$(findfs LABEL=TVESP 2>/dev/null || lsblk -rno PATH,FSTYPE | awk '$2=="vfat"{print $1; exit}')
+mount $D $M && grub-editenv $M/EFI/tvbox/grubenv set tries=0; sync; umount $M
+findmnt -no SOURCE,LABEL /

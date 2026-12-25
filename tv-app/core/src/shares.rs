@@ -62,7 +62,7 @@ struct At {
 }
 
 pub fn is_share(path: &str) -> bool {
-    KINDS.iter().any(|k| path.strip_prefix(k).is_some_and(|r| r.starts_with("://")))
+    crate::realdebrid::is(path) || KINDS.iter().any(|k| path.strip_prefix(k).is_some_and(|r| r.starts_with("://")))
 }
 
 /// kind, authority and the rest of a share path
@@ -241,6 +241,9 @@ pub async fn browse(path: &str) -> Result<Value> {
 
 /// a share path as people read it (no login in it)
 pub fn label(path: &str) -> String {
+    if crate::realdebrid::is(path) {
+        return "Real-Debrid".into();
+    }
     match split(path) {
         Some((kind, auth, rest)) => {
             let name = match kind {
@@ -261,6 +264,9 @@ fn video(name: &str) -> bool {
 
 /// the video files under a library folder on a share, like library::walk: (path, size, mtime)
 pub async fn walk(root: &str) -> Result<Vec<(String, u64, i64)>> {
+    if crate::realdebrid::is(root) {
+        return crate::realdebrid::walk().await;
+    }
     let root = root.trim_end_matches('/');
     let a = at(root).await?;
     // the folder has to answer; folders inside that don't are skipped
@@ -737,6 +743,9 @@ static SERVED: Lazy<std::sync::Mutex<HashMap<String, String>>> = Lazy::new(|| st
 
 /// a share file as an http url mpv can play (and seek in)
 pub async fn url_for(path: &str) -> Result<String> {
+    if crate::realdebrid::is(path) {
+        return crate::realdebrid::url_for(path).await;
+    }
     at(path).await?;
     let port = server().await?;
     let token: String = {

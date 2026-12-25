@@ -23,6 +23,7 @@ FocusScope {
     property bool isOpen: false
     property real reveal: 0
     onIsOpenChanged: {
+        if (!isOpen) win.phoneAsks(ke, false)
         slide.to = isOpen ? 1 : 0
         slide.duration = isOpen ? 440 : 230
         slide.easing.type = isOpen ? Easing.OutCubic : Easing.InCubic
@@ -46,12 +47,21 @@ FocusScope {
         if (phoneWant && !phoneSvg) phoneOpen(true)
     }
 
+    function phoneField() {
+        return { kind: "key", title: title || placeholder, placeholder: placeholder, secret: secret, text: secret ? "" : text, max: 4096, empty: allowEmpty, status: status, busy: busy, ok: ok }
+    }
+    function phoneType(t, enter) {
+        if (busy || ok) return
+        if (t !== null) { text = t.slice(0, 4096); status = "" }
+        if (enter) submit()
+    }
     function open(o) {
         title = o.title || ""; hint = o.hint || ""; placeholder = o.placeholder || ""
         secret = !!o.secret; text = o.text || ""; check = o.check || null; allowEmpty = !!o.allowEmpty
         status = ""; busy = false; ok = false; kb.shift = false
         mode = InputMode.pick()
         isOpen = true; keys.forceActiveFocus()
+        win.phoneAsks(ke, true)
         if (ime.on) Qt.callLater(ime.open)
         phoneOpen(o.phone !== false)
     }
@@ -64,7 +74,7 @@ FocusScope {
     property int phoneSeq: 0
     property bool phoneWant: false
     // beside the card where the screen is wide enough, else a smaller one inside it
-    readonly property bool phoneOn: mode === "osk" && phoneSvg !== ""
+    readonly property bool phoneOn: mode === "osk" && phoneSvg !== "" && !win.phoneOn
     readonly property bool phoneSide: phoneOn && ke.width >= (Theme.keyboardW + 2 * 48 + 40 + 440 + 2 * 48) * ke.u
     function phoneOpen(want) {
         phoneWant = want

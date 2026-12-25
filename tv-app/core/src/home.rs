@@ -5,7 +5,7 @@ use anyhow::{bail, Result};
 use serde_json::{json, Value};
 
 /// the library's row: a phone, tablet or tv box is a device, not a pc
-const LOCAL: &str = if cfg!(any(target_os = "android", target_os = "ios")) { "On This Device" } else { "On This PC" };
+const LOCAL: &str = if cfg!(any(target_os = "android", target_os = "ios")) { "On This Device" } else { "Your Real-Debrid Library" };
 
 /// the kodi home rows, in kodi's order
 pub fn rows() -> Value {
@@ -16,6 +16,7 @@ pub fn rows() -> Value {
         { "id": "library",       "title": LOCAL,       "style": "poster" },
         { "id": "popular-tv",    "title": "Popular TV Shows", "style": "poster" },
         { "id": "popular-movie", "title": "Popular Movies",   "style": "poster" },
+        { "id": "anime-tv",      "title": "Popular Anime",    "style": "poster" },
         { "id": "netflix-tv",    "title": "Netflix Shows",    "style": "poster", "brand": "netflix" },
         { "id": "netflix-movie", "title": "Netflix Movies",   "style": "poster", "brand": "netflix" },
         { "id": "max-tv",        "title": "Max Shows",        "style": "poster", "brand": "max" },
@@ -45,6 +46,7 @@ pub fn show_rows() -> Value {
         { "id": "library-show",  "title": LOCAL,     "style": "poster" },
         { "id": "popular-tv",    "title": "Popular",        "style": "poster" },
         { "id": "trending-tv",   "title": "Trending",       "style": "poster" },
+        { "id": "anime-tv",      "title": "Anime",          "style": "poster" },
         { "id": "netflix-tv",    "title": "Netflix",        "style": "poster", "brand": "netflix" },
         { "id": "max-tv",        "title": "Max",            "style": "poster", "brand": "max" },
         { "id": "genre-tv-18",   "title": "Drama",          "style": "poster" },
@@ -86,6 +88,8 @@ pub async fn row(profile: i64, id: &str, page: u32) -> Result<Value> {
                 // tmdb watch providers: 8 netflix, 1899 max
                 ["netflix", k] => tmdb::discover(kind(k), &[8], None, page).await?,
                 ["max", k] => tmdb::discover(kind(k), &[1899], None, page).await?,
+                ["anime", k] => tmdb::anime(kind(k), false, page).await?,
+                ["animetop", k] => tmdb::anime(kind(k), true, page).await?,
                 ["genre", k, g] => tmdb::discover(kind(k), &[], g.parse().ok(), page).await?,
                 _ => bail!("unknown row {id}"),
             }

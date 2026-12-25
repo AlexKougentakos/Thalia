@@ -1,0 +1,7 @@
+#!/bin/sh
+# Restarts the TV interface when it isn't there (three checks in a row, 10 s apart).
+m=0
+while sleep 10; do
+  if pgrep -x noonix-tv >/dev/null || ! systemctl is-enabled -q tvbox || [ -e /run/tvbox-paused ]; then m=0; else m=$((m+1)); fi
+  [ $m -ge 3 ] && { echo "interface missing, restarting it"; systemctl restart tvbox; m=0; }
+done

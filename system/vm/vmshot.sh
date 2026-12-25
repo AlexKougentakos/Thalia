@@ -1,0 +1,1 @@
+bash "$(dirname "$0")/vmssh.sh" 'U=$(id -u tv); W=$(ls /run/user/$U | grep -m1 "^wayland-[0-9]$"); su tv -c "XDG_RUNTIME_DIR=/run/user/$U WAYLAND_DISPLAY=$W timeout 10 grim /tmp/s.png" && cat /tmp/s.png' > $1; ls -l $1

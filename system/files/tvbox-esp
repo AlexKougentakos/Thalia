@@ -1,0 +1,8 @@
+#!/bin/sh
+# Keeps the boot partition's kernel in step with the installed one (runs after kernel/initramfs updates).
+# "tvbox-esp backup" also refreshes the copy that starts the card; do that only after a good start from the card (grubenv tries=9).
+set -e; V=$(ls -v /boot/vmlinuz-* | tail -1 | sed 's/.*vmlinuz-//'); [ -s /boot/initrd.img-$V ] || exit 0
+M=$(mktemp -d); D=$(findfs LABEL=TVESP 2>/dev/null || lsblk -rno PATH,FSTYPE | awk '$2=="vfat"{print $1; exit}'); mount $D $M; trap 'rm -f $M/EFI/tvbox/*.new; sync; umount $M; rmdir $M' EXIT
+T=$M/EFI/tvbox; rm -f $T/*.new; [ "$1" = backup ] && { T=$T/backup; rm -f $T/initrd.img $T/vmlinuz; }
+todo=; for f in vmlinuz initrd.img; do cmp -s /boot/$f-$V $T/$f 2>/dev/null && continue; cp /boot/$f-$V $M/EFI/tvbox/$f.new; sync; cmp /boot/$f-$V $M/EFI/tvbox/$f.new; todo="$todo $f"; done
+for f in $todo; do mv $M/EFI/tvbox/$f.new $T/$f; done; sync; echo "boot partition: ${1:-main} has $V (changed:${todo:- nothing})"

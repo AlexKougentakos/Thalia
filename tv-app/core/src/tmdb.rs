@@ -184,6 +184,15 @@ pub async fn discover(kind: &str, providers: &[i64], genre: Option<i64>, page: u
     Ok(results(kind, &v))
 }
 
+/// japanese animation: what's popular, or the best rated with enough votes to mean something
+pub async fn anime(kind: &str, best: bool, page: u32) -> Result<Value> {
+    let mut q = vec![("with_genres", "16".to_owned()), ("with_original_language", "ja".to_owned()), ("page", page.to_string()), ("include_adult", "false".to_owned())];
+    q.push(("sort_by", if best { "vote_average.desc" } else { "popularity.desc" }.to_owned()));
+    q.push(("vote_count.gte", if best { "400" } else { "30" }.to_owned()));
+    let v = get(&format!("/discover/{}", path_kind(kind)), &q, TTL_LIST).await?;
+    Ok(results(kind, &v))
+}
+
 /// the best match for a name read from a file (and its year): the library's matching. a month
 /// in the cache, the same names come back on every scan
 pub async fn find(kind: &str, name: &str, year: Option<i64>) -> Result<Option<i64>> {
