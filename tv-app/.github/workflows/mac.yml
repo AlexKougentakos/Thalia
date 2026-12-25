@@ -1,0 +1,101 @@
+name: mac
+
+# the native mac client (mac/: swiftui over the core's c interface), one app per arch (apple
+# silicon, and intel for a release), ad-hoc signed.
+# by hand (or a push to the ci-windows test branch) it lands as a run artifact; the release
+# workflow calls it with its draft's tag
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mac/**', 'core/**', '.github/workflows/mac.yml']
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      # intel runners are slow: intel only for a release, apple silicon always
+      matrix:
+        arch: ${{ fromJSON(inputs.tag != '' && '["arm64", "x86_64"]' || '["arm64"]') }}
+    runs-on: ${{ matrix.arch == 'x86_64' && 'macos-26-intel' || 'macos-26' }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NOONIX_UPDATE_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: mac/.build/cargo
+          key: cargo-mac-${{ matrix.arch }}-${{ hashFiles('core/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            cargo-mac-${{ matrix.arch }}-${{ hashFiles('core/Cargo.lock') }}-
+            cargo-mac-${{ matrix.arch }}-
+      # mpvkit's prebuilt frameworks (~200 mb from github releases, which fail now and then)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm/artifacts
+            mac/.build/artifacts
+          key: swiftpm-mac-${{ matrix.arch }}-${{ hashFiles('mac/Package.swift') }}
+      - name: build
+        env:
+          ARCHS: ${{ matrix.arch }}
+          NOONIX_TMDB_API_KEY: ${{ secrets.NOONIX_TMDB_API_KEY }}
+          NOONIX_TMDB_READ_TOKEN: ${{ secrets.NOONIX_TMDB_READ_TOKEN }}
+          NOONIX_TRAKT_CLIENT_ID: ${{ secrets.NOONIX_TRAKT_CLIENT_ID }}
+          NOONIX_TRAKT_CLIENT_SECRET: ${{ secrets.NOONIX_TRAKT_CLIENT_SECRET }}
+          NOONIX_RELEASE: '1'
+        run: mac/build.sh
+      # the speed check's cpu test on this architecture: same pixels as x86, and the fps it reads
+      - name: device test
+        env:
+          CARGO_TARGET_DIR: mac/.build/cargo
+        run: |
+          cargo test --release --no-default-features --manifest-path core/Cargo.toml --lib --locked -- bench::
+          cargo test --release --no-default-features --manifest-path core/Cargo.toml --lib --locked -- --ignored --nocapture calibrate
+      # the app itself: started, up for 25 s (a crash at launch fails the build)
+      - name: launch check
+        run: mac/smoke.sh "mac/dist/Noonix TV.app" "$RUNNER_TEMP/macos-${{ matrix.arch }}.png"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: noonix-tv-macos-${{ matrix.arch }}-shot
+          path: ${{ runner.temp }}/macos-${{ matrix.arch }}.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: zip
+        run: |
+          v="$(sed -n 's/^version = "\(.*\)"/\1/p' core/Cargo.toml | head -1)"
+          cd mac/dist && ditto -c -k --keepParent "Noonix TV.app" "noonix-tv-$v-macos-${{ matrix.arch }}.zip"
+      - if: inputs.tag == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: noonix-tv-macos-${{ matrix.arch }}
+          path: mac/dist/*.zip
+          retention-days: 7
+      # the core alone, for building the swift side on a mac without rust
+      - if: inputs.tag == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: noonix-core-macos-${{ matrix.arch }}
+          path: mac/.build/core/libnoonix_core.a
+          retention-days: 7
+      # with its .sha256: the release's publish job puts the line into SHA256SUMS
+      - if: inputs.tag != ''
+        run: |
+          (cd mac/dist && zip="$(ls *.zip)" && shasum -a 256 "$zip" > "$zip.sha256")
+          # a network blip here would lose a finished build
+          for try in 1 2 3 4 5; do
+            gh release upload "${{ inputs.tag }}" mac/dist/*.zip mac/dist/*.zip.sha256 --clobber && break
+            [ "$try" != 5 ] || exit 1
+            sleep 30
+          done

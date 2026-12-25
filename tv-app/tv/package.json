@@ -1,0 +1,19 @@
+{
+  "name": "noonix-tv-webapp",
+  "private": true,
+  "description": "noonix tv for lg webOS and samsung tizen tvs",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "check": "tsc --noEmit -p .",
+    "test": "node --test test/*.test.mjs",
+    "build": "node tools/build.mjs",
+    "package": "node tools/build.mjs --package",
+    "web": "node tools/web.mjs",
+    "web:build": "node tools/build.mjs --web",
+    "web:serve": "node tools/serve-web.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

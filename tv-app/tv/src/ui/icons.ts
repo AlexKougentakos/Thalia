@@ -1,0 +1,43 @@
+// line icons on the 24 grid (qml Symbol): drawn in the text colour
+const paths: { [name: string]: string } = {
+    check: "M5.5 12.5 L10 17 L18.5 7.5",
+    play: "M8 5.5 V18.5 L18.5 12 Z",
+    back10: "M4.5 12 A7.5 7.5 0 1 0 7 6.4 M7 2.8 V6.6 H10.8",
+    plus: "M12 5 V19 M5 12 H19",
+    list: "M8.5 7 H19.5 M8.5 12 H19.5 M8.5 17 H19.5 M4.5 7 H4.6 M4.5 12 H4.6 M4.5 17 H4.6",
+    pause: "M8 5.5 V18.5 M16 5.5 V18.5",
+    next: "M6 5.5 V18.5 L15.5 12 Z M18.5 5.5 V18.5",
+    restart: "M4.5 12 A7.5 7.5 0 1 0 7 6.4 M7 2.8 V6.6 H10.8",
+    minus: "M5 12 H19",
+    search: "M10.5 4 A6.5 6.5 0 1 0 10.5 17 A6.5 6.5 0 1 0 10.5 4 M15.3 15.3 L20 20",
+    clock: "M12 3.5 A8.5 8.5 0 1 0 12 20.5 A8.5 8.5 0 1 0 12 3.5 M12 7.5 V12 L15 14",
+    chevronleft: "M15.5 5 L8.5 12 L15.5 19",
+    chevronright: "M8.5 5 L15.5 12 L8.5 19",
+    fwd10: "M19.5 12 A7.5 7.5 0 1 1 17 6.4 M17 2.8 V6.6 H13.2",
+    subtitles: "M3.5 5.5 H20.5 V18.5 H3.5 Z M6.5 14.5 H11 M13 14.5 H17.5 M6.5 11 H9 M11 11 H17.5",
+    audio: "M3.5 9.5 H7 L11.5 5.5 V18.5 L7 14.5 H3.5 Z M15 9.5 A3.6 3.6 0 0 1 15 14.5 M17.5 7.2 A6.8 6.8 0 0 1 17.5 16.8",
+    fill: "M5 5.5 H19 A2 2 0 0 1 21 7.5 V16.5 A2 2 0 0 1 19 18.5 H5 A2 2 0 0 1 3 16.5 V7.5 A2 2 0 0 1 5 5.5 Z M7.5 12 H16.5 M9.5 10 L7.5 12 L9.5 14 M14.5 10 L16.5 12 L14.5 14",
+    fit: "M5 5.5 H19 A2 2 0 0 1 21 7.5 V16.5 A2 2 0 0 1 19 18.5 H5 A2 2 0 0 1 3 16.5 V7.5 A2 2 0 0 1 5 5.5 Z M6.5 12 H10.5 M13.5 12 H17.5 M8.5 10 L10.5 12 L8.5 14 M15.5 10 L13.5 12 L15.5 14",
+    // the match button: help (a speech bubble read as subtitles, user)
+    feedback: "M3 12 A9 9 0 1 0 21 12 A9 9 0 1 0 3 12 M9.3 9.4 A2.8 2.8 0 1 1 13.4 11.9 C12.5 12.4 12 13 12 13.9 V14.2 M12 17 H12.05",
+    wifioff: "M2.5 9 A14 14 0 0 1 21.5 9 M5.5 12.3 A9.5 9.5 0 0 1 18.5 12.3 M8.6 15.6 A5 5 0 0 1 15.4 15.6 M11.9 19.3 L12.1 19.3 M4 3.5 L20 20.5",
+    info: "M3 12 A9 9 0 1 0 21 12 A9 9 0 1 0 3 12 M12 11 V16.5 M12 7.5 H12.05",
+    // setup's and the sources' lines: what each does at a glance
+    globe: "M3.5 12 A8.5 8.5 0 1 0 20.5 12 A8.5 8.5 0 1 0 3.5 12 M3.5 12 H20.5 M12 3.5 C8.6 7 8.6 17 12 20.5 M12 3.5 C15.4 7 15.4 17 12 20.5",
+    puzzle: "M5 8 H9.2 A2.3 2.3 0 1 1 13.8 8 H18 V11.7 A2.3 2.3 0 1 1 18 16.3 V20 H5 Z",
+    folder: "M3.5 7.5 A2 2 0 0 1 5.5 5.5 H9.5 L11.5 7.5 H18.5 A2 2 0 0 1 20.5 9.5 V16.5 A2 2 0 0 1 18.5 18.5 H5.5 A2 2 0 0 1 3.5 16.5 Z",
+    person: "M8 8 A4 4 0 1 0 16 8 A4 4 0 1 0 8 8 M4.5 20.5 C5.5 16 8.5 14 12 14 C15.5 14 18.5 16 19.5 20.5",
+    sync: "M19.5 9 A7.5 7.5 0 0 0 5.4 7.5 M4.5 15 A7.5 7.5 0 0 0 18.6 16.5 M19.5 4.5 V9 H15 M4.5 19.5 V15 H9",
+    books: "M4 4.5 H8 V19.5 H4 Z M9.5 4.5 H13.5 V19.5 H9.5 Z M15 5.8 L18.6 4.8 L21 18.6 L17.4 19.6 Z",
+    eye: "M2.5 12 C5 7 8.5 5 12 5 C15.5 5 19 7 21.5 12 C19 17 15.5 19 12 19 C8.5 19 5 17 2.5 12 Z M12 9.5 A2.5 2.5 0 1 0 12 14.5 A2.5 2.5 0 1 0 12 9.5",
+}
+const filled: { [name: string]: boolean } = { play: true, next: true }
+
+export function icon(name: string, size: number): HTMLElement {
+    const el = document.createElement("span")
+    el.className = "ico"
+    el.innerHTML = "<svg width=\"" + size + "\" height=\"" + size + "\" viewBox=\"0 0 24 24\" fill=\""
+        + (filled[name] ? "currentColor" : "none") + "\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\""
+        + " stroke-linejoin=\"round\"><path d=\"" + paths[name] + "\"/></svg>"
+    return el
+}

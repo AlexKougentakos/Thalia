@@ -1,0 +1,259 @@
+pragma Singleton
+import QtQuick
+
+// design tokens: a 1920x1080 grid scaled to the screen (u = 2 on the 4k tv)
+QtObject {
+    property real u: 1
+    // device pixels per point (phones ~2.6, scaled desktops): images and backdrop copies are sized in these
+    property real dpr: 1
+    // a backdrop copy for glass, ~1000 device px across whatever the screen: a quarter at 4k, half on
+    // a phone or at 1080p (a quarter of a phone's points was ~220 px: the frost came out in blocks)
+    function copySize(w, h) {
+        var k = Math.min(0.5, Math.max(0.25, 1000 / Math.max(1, w * dpr)))
+        return Qt.size(Math.max(1, Math.round(w * dpr * k)), Math.max(1, Math.round(h * dpr * k)))
+    }
+    // the frost's two blur passes: their taps are one texel of this, so they render at exactly this
+    // size (at the screen's density they skipped texels of the big copy and the frost streaked)
+    readonly property size frostSize: Qt.size(240, 135)
+    // the window in grid units (1920x1080 on a 16:9 screen, ~1630x770 on a phone): layouts that
+    // run short of room ask these instead of assuming the tv's page
+    property real gw: 1920
+    property real gh: 1080
+    // size classes: short = a phone in landscape, compact = narrow (portrait, small windows; later)
+    readonly property bool short: gh < 900
+    readonly property bool compact: gw < 1200
+    // the narrowest grid the layouts are made for (Main sets it); lower it once every page has a
+    // compact layout. phones draw larger (Desktop.boost): their grid is narrower
+    property real minGridW: 1920
+    // a phone, tablet or android tv: no desktop parts, a device rather than a pc
+    readonly property bool android: Qt.platform.os === "android"
+    // a finger or the mouse was used last (Main keeps it in step with Input.pointing)
+    property bool pointing: false
+    // a controller, remote or keyboard has been used: a phone or tablet shows its controls settings only then
+    property bool keysSeen: false
+    // a finger on a phone or tablet: no focus marks, taps instead
+    readonly property bool touch: android && pointing && !mouseMode
+    // a mouse is in use (a keyboard beside it keeps it, a remote or pad key ends it): the pointer's
+    // own controls show (the volume slider, row arrows). a remote never sees them
+    property bool mouseMode: false
+    // the picture fills the screen (cropped) instead of fitting it, for the whole run of the app
+    property bool videoFill: false
+    // counts up every 30 s (main's timer): artwork off screen for a few of these lets go of its pixels
+    property int nap: 0
+    // low memory mode (settings: "auto" | "on" | "off"; auto = a phone with little ram): no pages
+    // built ahead, artwork let go sooner, less looked ahead, a lighter backdrop, playback up to 1080p
+    property string lowMode: "auto"
+    readonly property bool lowMemory: lowMode === "on" || (lowMode !== "off" && Desktop.lowRam)
+    readonly property real backdropScale: lowMemory ? 0.75 : 1
+    // posters and stills, many at once: low memory decodes them a little under the screen's density
+    readonly property real artDpr: lowMemory ? Math.min(dpr, 1.5) : dpr
+    readonly property bool mouse: mouseMode
+    // the focus look of something under a Pointer: a finger only while it's down, the mouse only
+    // while it's on it (the focus stays where the mouse left it, unlit), keys always
+    function lit(focus, pt) { return !!focus && (touch ? pt.down : !pointing || pt.containsMouse) }
+    // under the pointer: the mouse while it's the one in use, a finger only while it's down
+    function hover(pt) { return touch ? pt.down : pointing && pt.containsMouse }
+    // the words for what was used last: the remote's, a tap's or a click's
+    function say(remote, tap, click) { return !pointing ? remote : touch ? tap : click }
+    // how dark the frost behind a full-screen prompt or sheet is
+    readonly property real veil: 0.74
+    readonly property color skeleton: Qt.rgba(1, 1, 1, 0.1)
+    // sf pro where the pc has it (apple's licence: it can't ship with us), else the bundled inter
+    readonly property var families: Qt.fontFamilies()
+    function has(f) { return families.indexOf(f) >= 0 }
+    readonly property bool needInter: !has("SF Pro Display") || !has("SF Pro Text") || !has("SF Pro Rounded")
+    property FontLoader inter: FontLoader { source: needInter ? "qrc:/fonts/InterVariable.ttf" : "" }
+    readonly property string fallback: inter.name || "Inter"
+    readonly property string display: has("SF Pro Display") ? "SF Pro Display" : fallback
+    readonly property string text: has("SF Pro Text") ? "SF Pro Text" : fallback
+    readonly property string rounded: has("SF Pro Rounded") ? "SF Pro Rounded" : fallback
+
+    readonly property color bg: "#000000"
+    // where the covers' shading ends: the dusk's purple (WallGlass), so a cover fades into the page, not into black
+    readonly property color deep: "#120f21"
+    readonly property color fg: "#FFFFFF"
+    readonly property color fg2: Qt.rgba(1, 1, 1, 0.66)
+    readonly property color fg3: Qt.rgba(1, 1, 1, 0.42)
+    // the info lines under a title: fg2 solid (a see-through grey dimmed to nothing over a light backdrop)
+    readonly property color meta: "#adadb0"
+    readonly property color accent: "#A56BFF"          // the mpv skin's purple
+    // the logo's plate (kitty/plate.svg), dark to light: a live progress bar's fill (BrandFill)
+    readonly property color brandA: "#B8246E"
+    readonly property color brandB: "#F0559F"
+    readonly property color brandC: "#FF9BCF"
+    readonly property color focusFg: "#1C1C1E"
+    readonly property color cached: "#FFD60A"
+    readonly property color danger: "#FF6F7D"
+
+    // a notch or punch hole on a side (android, either landscape): content stays clear of it on that
+    // side only, the other one keeps its usual margin
+    property real safeLeft: 0
+    property real safeRight: 0
+    property real safeBottom: 0         // a gesture bar / nav bar along the bottom
+    // phones: a slim rail at the left edge instead of the top bar (F1 step 1, like the iphone's); pages keep
+    // their layout, the side margin makes room for it
+    // a desktop window made phone-shaped (wide and short, Main decides with some give) gets it too
+    // a phone at a tablet's size (a foldable opened up) gets the top bar back (Main sets it)
+    readonly property bool rail: (Desktop.phone && !tabletSize) || deskRail
+    property bool deskRail: false
+    property bool tabletSize: false
+    // 0 the top bar .. 1 the rail, eased (Main): the bars cross-fade and the pages slide over with it
+    property real railK: rail ? 1 : 0
+    readonly property real railW: 118
+    // the rail is up (Main: no title page, nothing playing): only then do pages make room for it
+    property bool railShown: true
+    // what the top bar took at the top of a page, given back under the rail: a page's top y (in grid
+    // units, as if under the bar) lifted by it, never into the edge
+    function top(y) { return y * u + railK * (Math.max(44 * u, (y - 126) * u) - y * u) }
+    readonly property real railRoom: railShown ? railK * (railW + 24) * u : 0
+    readonly property real margin: Math.max(96 * u, safeLeft + 20 * u) + railRoom   // the left side margin (tv: both)
+    readonly property real sideMargin: Math.max(96 * u, safeRight + 20 * u)   // the right side: the rail's room is on the left only
+    // every on-screen keyboard's width (search's column, the cards' content), on the 1080 grid
+    readonly property real keyboardW: 575
+    readonly property real radius: 22 * u
+
+    // springs shared by every focus lift, so the whole ui moves alike
+    readonly property real springK: 4.2
+    readonly property real springDamp: 0.62
+    // the mouse lighting a button up (and letting it go): one eased step, no spring, white over the
+    // glass instead of a cross-fade (two fades at once dipped through see-through grey)
+    readonly property int hoverMs: 170
+    // the mouse: the lists under it and when the wheel last moved one
+    // shields up (setup, sheets): the pages under them take no finger drags
+    property int shields: 0
+    property var wheelList: null
+    property var wheelRow: null
+    property double wheelAt: 0
+
+    function px(v) { return v * u }
+    function time(secs) {
+        secs = Math.max(0, Math.floor(secs || 0))
+        var h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60, s = secs % 60
+        return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0")
+    }
+    function runtime(mins) {
+        if (!mins) return ""
+        var h = Math.floor(mins / 60), m = mins % 60
+        return h ? h + "h " + (m ? m + "m" : "") : m + "m"
+    }
+    // a counted line in english, which has no translation file to settle "(s)" in qsTr("%n season(s)", "", n)
+    // language options with the chosen ones first, in the order chosen; the rest as they come
+    function preferredFirst(opts, chosen) {
+        var top = [], rest = []
+        opts.forEach(function (o) { (chosen.indexOf(o.code) >= 0 ? top : rest).push(o) })
+        top.sort(function (a, b) { return chosen.indexOf(a.code) - chosen.indexOf(b.code) })
+        return top.concat(rest)
+    }
+    function escapeHtml(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
+    function counted(t, n) { return t.replace("(s)", n === 1 ? "" : "s") }
+    // "today", "tomorrow", "Sat 25 Oct"
+    function day(iso) {
+        if (!iso) return ""
+        var d = new Date(iso), now = new Date()
+        var a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+        var diff = Math.round((b - a) / 86400000)
+        return diff === 0 ? qsTr("today") : diff === 1 ? qsTr("tomorrow") : Qt.formatDate(d, "ddd d MMM")
+    }
+    // a moment past (unix secs): "today at 14:20", "yesterday at 09:05", "Sat 5 Dec at 21:40"
+    function when(unix) {
+        var d = new Date(unix * 1000), now = new Date()
+        var a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+        var ago = Math.round((a - b) / 86400000)
+        var dd = ago === 0 ? qsTr("today") : ago === 1 ? qsTr("yesterday") : Qt.formatDate(d, "ddd d MMM")
+        return qsTr("%1 at %2").arg(dd).arg(Qt.formatTime(d, "HH:mm"))
+    }
+    // subtitle timing: "+0.4 s", "−1.2 s"
+    function signedSecs(s) { return (s > 0 ? "+" : s < 0 ? "−" : "") + Math.abs(s || 0).toFixed(1).replace(".", Qt.locale().decimalPoint) + " s" }
+    // a line the core sent in english (qml/CoreStrings.js lists them), %1 = its count
+    function coreText(msg, count) {
+        var t = qsTranslate("core", msg || "")
+        return count !== undefined && count !== null ? t.arg(count) : t
+    }
+    // the key sheets of the debrid services an extension can ask for
+    readonly property var debridKeys: ({
+        TORBOX_API_KEY: { title: qsTr("TorBox API key"), hint: qsTr("torbox.app › Settings › API key"), placeholder: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" },
+        REALDEBRID_API_KEY: { title: qsTr("Real-Debrid API token"), hint: qsTr("real-debrid.com/apitoken, signed in"), placeholder: qsTr("API token") },
+        ALLDEBRID_API_KEY: { title: qsTr("AllDebrid API key"), hint: qsTr("alldebrid.com › Account › API keys › Create"), placeholder: qsTr("API key") }
+    })
+    // picture quality levels (quality.options) as setup / settings lines: the recommended one says so,
+    // the ones above it say why they may not play well here
+    // (setup shows the recommended one checked until something is picked)
+    function qualityLines(q, setup) {
+        if (!q || !q.levels) return []
+        var names = { light: qsTr("Light"), hd: qsTr("Full HD"), "4k": qsTr("4K"), max: qsTr("Maximum") }
+        var about = {
+            light: qsTr("Up to 1080p in smaller files. Smooth even on slow internet"),
+            hd: qsTr("1080p at full quality"),
+            "4k": qsTr("4K and HDR, without the biggest untouched copies"),
+            max: qsTr("Everything, up to untouched copies of 60 GB and more")
+        }
+        // automatic: the recommendation of the last speed check, whatever it is then (setup's pick unless one is chosen)
+        var auto = q.auto || (setup && !q.chosen)
+        var cur = auto ? "" : q.current, rec = 0
+        for (var i = 0; i < q.levels.length; ++i) if (q.levels[i].id === q.recommended) rec = i
+        var out = []
+        // the player's "try lower for now" taken: said here, with the way back
+        if (!setup && q.session)
+            out.push({ label: qsTr("%1 for now").arg(names[q.session]), detail: qsTr("Until you quit, after playback kept stopping. OK goes back now"),
+                       checkable: false, value: qsTr("Undo"), act: "quality:session" })
+        // the speed check's pick; it moves on its own only when the check runs on open (the line under it)
+        out.push({ label: qsTr("Recommended"), detail: qsTr("%1 here, from the last speed check").arg(names[q.recommended]), checkable: true, checked: auto, act: "quality:auto" })
+        // a tv has its own speed check (not every open)
+        if (!Desktop.tv)
+            out.push({ label: qsTr("Check the speed when the app opens"), detail: qsTr("Measures your connection in the background and plays in the quality it suggests"),
+                       checkable: true, checked: auto && q.checkOnOpen === true, act: "quality:onopen" })
+        return out.concat(q.levels.map(function (l, i) {
+            var warn = q.lowMemory && l.id !== "light" && l.id !== "hd" ? qsTr("Low memory mode plays up to Full HD")
+                : i <= rec ? ""
+                : !l.netOk ? qsTr("May stutter: wants about %1 Mbit/s, this connection has %2").arg(l.needMbps).arg(q.mbps)
+                : !l.deviceOk ? qsTr("May be too much for this device")
+                : qsTr("Not measured yet: may stutter here")
+            return { label: names[l.id], detail: about[l.id] + (warn ? "  ·  " + warn : ""), checkable: true, checked: l.id === cur, act: "quality:" + l.id }
+        }))
+    }
+    // "ends at 23:41" for something that still has `secs` to go
+    function endsAt(secs) {
+        if (!secs || secs <= 0) return ""
+        return Qt.formatTime(new Date(Date.now() + secs * 1000), "HH:mm")
+    }
+    // track language tags (iso 639-1/2, with or without a region: en-US, es-419) as names
+    function langName(tag) {
+        var parts = (tag || "").split(/[-_]/), l = parts[0].toLowerCase(), region = (parts[1] || "").toUpperCase()
+        var regional = { "es-419": "Spanish (Latin America)", "pt-BR": "Portuguese (Brazil)", "fr-CA": "French (Canada)",
+                         "zh-HANT": "Chinese (Traditional)", "zh-TW": "Chinese (Traditional)", "zh-HK": "Chinese (Hong Kong)" }
+        var r = regional[l + "-" + region] || regional[l + "-" + (parts[1] || "")]
+        if (r) return qsTranslate("core", r)
+        var names = { eng: "English", en: "English", srp: "Serbian", sr: "Serbian", scc: "Serbian", hrv: "Croatian", hr: "Croatian", scr: "Croatian",
+                      bos: "Bosnian", bs: "Bosnian", ger: "German", deu: "German", de: "German", fre: "French", fra: "French", fr: "French",
+                      spa: "Spanish", es: "Spanish", ita: "Italian", it: "Italian", rus: "Russian", ru: "Russian", jpn: "Japanese", ja: "Japanese",
+                      kor: "Korean", ko: "Korean", por: "Portuguese", pt: "Portuguese", slv: "Slovenian", sl: "Slovenian", mac: "Macedonian", mkd: "Macedonian",
+                      pol: "Polish", pl: "Polish", dut: "Dutch", nld: "Dutch", nl: "Dutch", tur: "Turkish", tr: "Turkish", chi: "Chinese", zho: "Chinese", zh: "Chinese",
+                      bul: "Bulgarian", bg: "Bulgarian", gre: "Greek", ell: "Greek", el: "Greek", cze: "Czech", ces: "Czech", cs: "Czech",
+                      slo: "Slovak", slk: "Slovak", sk: "Slovak", hun: "Hungarian", hu: "Hungarian", rum: "Romanian", ron: "Romanian", ro: "Romanian",
+                      swe: "Swedish", sv: "Swedish", dan: "Danish", da: "Danish", nor: "Norwegian", nob: "Norwegian", no: "Norwegian", nb: "Norwegian",
+                      fin: "Finnish", fi: "Finnish", ice: "Icelandic", isl: "Icelandic", est: "Estonian", et: "Estonian", lav: "Latvian", lv: "Latvian",
+                      lit: "Lithuanian", lt: "Lithuanian", ukr: "Ukrainian", uk: "Ukrainian", ara: "Arabic", ar: "Arabic", heb: "Hebrew", he: "Hebrew",
+                      hin: "Hindi", hi: "Hindi", tha: "Thai", th: "Thai", vie: "Vietnamese", vi: "Vietnamese", ind: "Indonesian", id: "Indonesian",
+                      may: "Malay", msa: "Malay", ms: "Malay", fil: "Filipino", tgl: "Filipino", cat: "Catalan", ca: "Catalan", baq: "Basque", eus: "Basque",
+                      glg: "Galician", gl: "Galician", per: "Persian", fas: "Persian", fa: "Persian", alb: "Albanian", sqi: "Albanian", sq: "Albanian",
+                      tam: "Tamil", ta: "Tamil", tel: "Telugu", te: "Telugu", is: "Icelandic", mk: "Macedonian",
+                      mon: "Mongolian", mn: "Mongolian", kaz: "Kazakh", kk: "Kazakh", geo: "Georgian", kat: "Georgian", ka: "Georgian",
+                      arm: "Armenian", hye: "Armenian", hy: "Armenian", ben: "Bengali", bn: "Bengali", urd: "Urdu", ur: "Urdu",
+                      kan: "Kannada", kn: "Kannada", mal: "Malayalam", ml: "Malayalam", mar: "Marathi", mr: "Marathi",
+                      lat: "Latin", la: "Latin", wel: "Welsh", cym: "Welsh", cy: "Welsh", gle: "Irish", ga: "Irish",
+                      swa: "Swahili", sw: "Swahili", afr: "Afrikaans", af: "Afrikaans", zul: "Zulu", zu: "Zulu",
+                      yue: "Cantonese", nno: "Norwegian", und: qsTr("Unknown") }
+        return names[l] ? qsTranslate("core", names[l]) : (l ? l.toUpperCase() : qsTr("Unknown"))
+    }
+    // the same tag short, for a button with little room: EN, SR, PT-BR
+    function langCode(tag) {
+        var parts = (tag || "").split(/[-_]/), l = parts[0].toLowerCase()
+        var two = { eng: "en", srp: "sr", scc: "sr", hrv: "hr", scr: "hr", bos: "bs", ger: "de", deu: "de", fre: "fr", fra: "fr",
+                    spa: "es", ita: "it", rus: "ru", jpn: "ja", kor: "ko", por: "pt", slv: "sl", mac: "mk", mkd: "mk", pol: "pl",
+                    dut: "nl", nld: "nl", tur: "tr", chi: "zh", zho: "zh", bul: "bg", gre: "el", ell: "el", cze: "cs", ces: "cs",
+                    slo: "sk", slk: "sk", hun: "hu", rum: "ro", ron: "ro", swe: "sv", dan: "da", nor: "no", nob: "nb", nno: "nn",
+                    fin: "fi", ukr: "uk", ara: "ar", heb: "he", hin: "hi", tha: "th", vie: "vi", ind: "id", alb: "sq", sqi: "sq" }
+        var code = (two[l] || l).toUpperCase()
+        return parts[1] && parts[1].length === 2 ? code + "-" + parts[1].toUpperCase() : code
+    }
+}

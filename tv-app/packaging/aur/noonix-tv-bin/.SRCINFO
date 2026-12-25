@@ -1,0 +1,24 @@
+pkgbase = noonix-tv-bin
+	pkgdesc = Movies and shows on the TV, made for a remote or a controller (release build)
+	pkgver = 1.7.0
+	pkgrel = 1
+	url = https://github.com/dzeliks/noonix-tv
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	depends = glibc
+	depends = libglvnd
+	depends = fontconfig
+	depends = hicolor-icon-theme
+	optdepends = yt-dlp: trailers in the player like an episode
+	provides = noonix-tv
+	conflicts = noonix-tv
+	noextract = Noonix-TV-1.7.0-x86_64.AppImage
+	options = !strip
+	options = !debug
+	source_x86_64 = https://github.com/dzeliks/noonix-tv/releases/download/v1.7.0/Noonix-TV-1.7.0-x86_64.AppImage
+	sha256sums_x86_64 = 92d45d6efe51eda8770454179b9458bcef14824fb777c3e5496c4683887a75ab
+	source_aarch64 = https://github.com/dzeliks/noonix-tv/releases/download/v1.7.0/Noonix-TV-1.7.0-aarch64.AppImage
+	sha256sums_aarch64 = f58e4e675d1f4445e82b7e650d054d3338425edc8488b99de94b52b1fe5d932c
+
+pkgname = noonix-tv-bin
