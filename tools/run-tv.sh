@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Puts the latest Thalia on the TV box, restarts it there and updates the backup card. T3 Code's "Update TV" button runs this.
-# Takes about 4 minutes. The TV is interrupted for a few seconds, only at the end.
+# Takes about 5 minutes. The TV is interrupted for a few seconds, only at the end.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 die() { echo "run-tv: $*" >&2; exit 1; }
 bash tools/tv.sh true 2>/dev/null || die "can't reach the TV box. Is the laptop on, and on the home network?"
-echo "== build and copy (about 4 minutes)"
+echo "== build and copy (about 5 minutes)"
 bash tools/deploy.sh || die "building failed, the TV still has the version it had"
 bash tools/page.sh >/dev/null || die "the phone page didn't copy"
 echo "== restart the TV app"

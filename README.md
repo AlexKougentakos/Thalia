@@ -30,7 +30,7 @@ Run from Git Bash on Windows, with WSL (Ubuntu) installed.
 | To | Run |
 |---|---|
 | Put the latest app on the phone and open it | `tools\run-phone.cmd` (T3 Code: **Run on Mobile**) |
-| Put the latest version on the TV | `tools\run-tv.cmd` (T3 Code: **Update TV**), about 4 minutes |
+| Put the latest version on the TV | `tools\run-tv.cmd` (T3 Code: **Update TV**), about 5 minutes |
 | Update the phone page (no restart) | `bash tools/page.sh` |
 | Build the TV app only | `bash tools/deploy.sh build` |
 | Build it and put it on the box | `bash tools/deploy.sh`, then `bash tools/tv.sh 'systemctl restart tvbox'` |
