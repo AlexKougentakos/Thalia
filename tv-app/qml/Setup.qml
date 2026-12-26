@@ -89,12 +89,12 @@ FocusScope {
         Api.call("settings.setApp", { key: k, value: v })
     }
     function modeName(m) {
-        return m === "own" ? qsTr("Signed in") : info && info.traktRelogin ? qsTr("Sign in once more: Trakt now connects through Noonix TV itself") : qsTr("Not signed in")
+        return m === "own" ? qsTr("Signed in") : info && info.traktRelogin ? qsTr("Sign in once more: Trakt now connects through Thalia itself") : qsTr("Not signed in")
     }
 
     readonly property var title: ({
         language: qsTr("Choose your language"),
-        welcome: qsTr("Welcome to Noonix TV"), profiles: qsTr("Who watches here?"),
+        welcome: qsTr("Welcome to Thalia"), profiles: qsTr("Who watches here?"),
         terms: qsTr("Before you start"), videos: qsTr("Your videos"), trakt: qsTr("Trakt"), audio: qsTr("Audio languages"), subtitles: qsTr("Subtitles"), background: qsTr("Stay signed in"),
         playback: (Theme.android ? qsTr("This device") : qsTr("This PC")), benchmark: qsTr("Speed check"), quality: qsTr("Picture quality"), done: qsTr("You're all set")
     })
@@ -103,11 +103,11 @@ FocusScope {
         welcome: (Desktop.phone ? qsTr("Your own movies and shows, and the sources you add, on this phone. A few steps and you're watching.") : qsTr("Your own movies and shows, and the sources you add, on this TV. A few steps and you're watching.")),
         terms: qsTr("Please read this, then agree to go on."),
         profiles: qsTr("Everyone gets their own Up Next, progress and language choices."),
-        videos: (Theme.android ? qsTr("Noonix TV plays the videos on this device and the sources you add yourself. Pick the folders your movies and shows are in; an addon or extension is optional.") : qsTr("Noonix TV plays the videos on this PC and the sources you add yourself. Pick the folders your movies and shows are in; an addon or extension is optional.")),
+        videos: (Theme.android ? qsTr("Thalia plays the videos on this device and the sources you add yourself. Pick the folders your movies and shows are in; an addon or extension is optional.") : qsTr("Thalia plays the videos on this PC and the sources you add yourself. Pick the folders your movies and shows are in; an addon or extension is optional.")),
         trakt: Theme.say(qsTr("Optional: Trakt keeps what you watched in sync. OK on a profile signs it in or out, or skip it for now."), qsTr("Optional: Trakt keeps what you watched in sync. Tap a profile to sign it in or out, or skip it for now."), qsTr("Optional: Trakt keeps what you watched in sync. Click a profile to sign it in or out, or skip it for now.")),
-        audio: Theme.pointing ? qsTr("The languages you like to hear, best first. Noonix TV picks the audio track in this order.") : qsTr("The languages you like to hear, best first. Noonix TV picks the audio track in this order. Right jumps to Continue."),
-        subtitles: Theme.pointing ? qsTr("Subtitle languages, best first. Noonix TV turns on the first one a video has and can find the ones it doesn't.") : qsTr("Subtitle languages, best first. Noonix TV turns on the first one a video has and can find the ones it doesn't. Right jumps to Continue."),
-        background: qsTr("Logins expire when nothing uses them for a while. Noonix TV can check them once a day."),
+        audio: Theme.pointing ? qsTr("The languages you like to hear, best first. Thalia picks the audio track in this order.") : qsTr("The languages you like to hear, best first. Thalia picks the audio track in this order. Right jumps to Continue."),
+        subtitles: Theme.pointing ? qsTr("Subtitle languages, best first. Thalia turns on the first one a video has and can find the ones it doesn't.") : qsTr("Subtitle languages, best first. Thalia turns on the first one a video has and can find the ones it doesn't. Right jumps to Continue."),
+        background: qsTr("Logins expire when nothing uses them for a while. Thalia can check them once a day."),
         playback: qsTr("These can be changed any time in Settings."),
         benchmark: qsTr("How fast this internet connection and this device are. The next step picks a picture quality from it."),
         quality: qsTr("Picked from the speed check. Higher ones may stutter here, lower ones always play smoothly. Sources above it still show, last and marked. You can change it in Settings."),
@@ -157,9 +157,9 @@ FocusScope {
             // on by default: a fresh setup gets the timer when it finishes, unless turned off here
             var kOn = !!k.installed || (k.chosen === null && k.scheduler !== false)
             if (k.scheduler === false)
-                out.push({ label: qsTr("Checked while Noonix TV is open"), detail: qsTr("This PC has no systemd timers: logins are checked whenever the app runs"), checkable: false })
+                out.push({ label: qsTr("Checked while Thalia is open"), detail: qsTr("This PC has no systemd timers: logins are checked whenever the app runs"), checkable: false })
             else
-                out.push({ label: qsTr("Check logins once a day (Recommended)"), detail: qsTr("Trakt, OpenSubtitles and your debrid keys, even on days Noonix TV stays closed"), checkable: true, checked: kOn, act: "keepalive" })
+                out.push({ label: qsTr("Check logins once a day (Recommended)"), detail: qsTr("Trakt, OpenSubtitles and your debrid keys, even on days Thalia stays closed"), checkable: true, checked: kOn, act: "keepalive" })
         } else if (name === "benchmark") {
             var bn = speed.net, bd = speed.dev
             out.push({ label: qsTr("Speed check"), checkable: false, act: "bench", value: speed.running ? "…" : qsTr("Run"),
@@ -174,11 +174,11 @@ FocusScope {
             var dk = s.desktop || {}
             // the menu entry is on by default: setup adds it when it finishes, unless turned off here
             if (dk.menuFixed)
-                out.push({ label: qsTr("In the app menu"), detail: qsTr("Installed with Noonix TV"), checkable: false })
+                out.push({ label: qsTr("In the app menu"), detail: qsTr("Installed with Thalia"), checkable: false })
             else
-                out.push({ label: qsTr("Add to the app menu"), detail: qsTr("Find Noonix TV with your other apps"), checkable: true,
+                out.push({ label: qsTr("Add to the app menu"), detail: qsTr("Find Thalia with your other apps"), checkable: true,
                            checked: !!dk.menu || dk.menuChosen === null, act: "desk:menu" })
-            out.push({ label: qsTr("Open at login"), detail: qsTr("Starts Noonix TV when you sign in, handy on a PC made for the TV"), checkable: true, checked: !!dk.login, act: "desk:login" })
+            out.push({ label: qsTr("Open at login"), detail: qsTr("Starts Thalia when you sign in, handy on a PC made for the TV"), checkable: true, checked: !!dk.login, act: "desk:login" })
             out.push({ label: qsTr("Match the TV's refresh rate"), detail: qsTr("24 / 25 / 50 / 60 Hz for each video, never the resolution or HDR"), checkable: true, checked: app.refresh_match === true, act: "app:refresh_match" })
             out.push({ label: qsTr("Dim the controllers while playing"), detail: qsTr("Lightbar off, player light low"), checkable: true, checked: appOn("pad_leds"), act: "app:pad_leds" })
         }
@@ -296,7 +296,7 @@ FocusScope {
         // are a full answer, nothing here points anywhere
         if (name === "videos" && !flow.addons.length && !flow.exts.length && !noSourceSure) {
             skipAsk.open({ title: qsTr("Continue without an addon or extension?"),
-                           detail: qsTr("Noonix TV will play only the videos in your folders. You can add an addon or extension any time in Settings › Sources."),
+                           detail: qsTr("Thalia will play only the videos in your folders. You can add an addon or extension any time in Settings › Sources."),
                            ok: qsTr("Continue"), cancel: qsTr("Add One"),
                            yes: function () { setup.noSourceSure = true; setup.next() },
                            // back or a tap outside land here too: only the focus moves to the add line
@@ -306,7 +306,7 @@ FocusScope {
         // on without a reading: say what that risks, once
         if (name === "benchmark" && !speed.running && !speed.netDone && !speed.devDone && !skipSure) {
             skipAsk.open({ title: qsTr("Skip the speed check?"),
-                           detail: qsTr("Without it Noonix TV can only guess what this connection and this device can play, so some videos may stutter or not play at all. You can set the picture quality yourself any time in Settings › Quality."),
+                           detail: qsTr("Without it Thalia can only guess what this connection and this device can play, so some videos may stutter or not play at all. You can set the picture quality yourself any time in Settings › Quality."),
                            ok: qsTr("Skip Anyway"), cancel: qsTr("Run It"),
                            yes: function () { setup.skipSure = true; setup.next() },
                            no: function () { Qt.callLater(function () { speed.open(true) }) } })
@@ -570,9 +570,9 @@ FocusScope {
                 spacing: 24 * setup.u
                 Repeater {
                     model: [
-                        (Theme.android ? qsTr("Noonix TV is only a player. It comes with no videos and no sources: it plays the files on your device and whatever addons or extensions you add yourself.") : qsTr("Noonix TV is only a player. It comes with no videos and no sources: it plays the files on your PC and whatever addons or extensions you add yourself.")),
+                        (Theme.android ? qsTr("Thalia is only a player. It comes with no videos and no sources: it plays the files on your device and whatever addons or extensions you add yourself.") : qsTr("Thalia is only a player. It comes with no videos and no sources: it plays the files on your PC and whatever addons or extensions you add yourself.")),
                         qsTr("You're responsible for what you watch and download with it. Only use videos you have the right to, and follow the laws where you live."),
-                        qsTr("Noonix TV is free software (GNU GPL 3.0) and comes with no warranty. Full terms: github.com/dzeliks/noonix-tv › TERMS.md")
+                        qsTr("Thalia is free software (GNU GPL 3.0), based on Noonix TV, and comes with no warranty. Full terms: github.com/dzeliks/noonix-tv › TERMS.md")
                     ]
                     Text {
                         width: termsCol.width

@@ -263,7 +263,7 @@ FocusScope {
             var tm = acc.tmdb || {}
             out.push({ label: tm.builtin ? qsTr("Your own TMDB key") : qsTr("Movie and show info (TMDB)"), checkable: false, value: tm.own ? qsTr("Change") : qsTr("Add"), act: "cred:TMDB_API_KEY",
                        detail: tm.refused ? qsTr("TMDB refused the key in use: add your own (themoviedb.org › Settings › API)")
-                             : tm.own ? tm.own : tm.builtin ? qsTr("Optional: Noonix TV's own key is built in") : qsTr("Not set: home stays empty") })
+                             : tm.own ? tm.own : tm.builtin ? qsTr("Optional: Thalia's own key is built in") : qsTr("Not set: home stays empty") })
             // the region's own subtitle site: a free account (its api wants one)
             var tl = acc.titlovi || {}
             out.push({ label: qsTr("Titlovi.com account"), checkable: false, value: tl.user ? qsTr("Change") : qsTr("Sign in"), act: "titlovi",
@@ -281,7 +281,7 @@ FocusScope {
                        checkable: true, checked: win.autoLogin, act: "auto-login" })
             out.push({ header: true, label: qsTr("Another device"), checkable: false })
             out.push({ label: qsTr("Export this profile"), checkable: false, value: "›", act: "profile-export",
-                       detail: qsTr("%1's languages, sources and history as a file, for Noonix TV on another device").arg(win.profile ? win.profile.name : "") })
+                       detail: qsTr("%1's languages, sources and history as a file, for Thalia on another device").arg(win.profile ? win.profile.name : "") })
             out.push({ label: qsTr("Import a profile"), checkable: false, value: "+", act: "profile-import",
                        detail: qsTr("A .noonix file from another device, as a new profile") })
         } else if (sid === "audio" && prefs && langOptions) {
@@ -329,16 +329,16 @@ FocusScope {
             // the language's own name, whichever one is on
             out.push({ label: qsTr("Language"), checkable: false, value: Desktop.language === "sr" ? "Srpski" : "English", act: "uilang" })
             if (!Theme.android) {
-                out.push(dk.menuFixed ? { label: qsTr("In the app menu"), detail: qsTr("Installed with Noonix TV"), checkable: false }
-                                      : { label: qsTr("Add to the app menu"), detail: qsTr("Find Noonix TV with your other apps"), checkable: true, checked: !!dk.menu, act: "desk:menu" })
-                out.push({ label: qsTr("Open at login"), detail: qsTr("Starts Noonix TV when you sign in to this PC"), checkable: true, checked: !!dk.login, act: "desk:login" })
+                out.push(dk.menuFixed ? { label: qsTr("In the app menu"), detail: qsTr("Installed with Thalia"), checkable: false }
+                                      : { label: qsTr("Add to the app menu"), detail: qsTr("Find Thalia with your other apps"), checkable: true, checked: !!dk.menu, act: "desk:menu" })
+                out.push({ label: qsTr("Open at login"), detail: qsTr("Starts Thalia when you sign in to this PC"), checkable: true, checked: !!dk.login, act: "desk:login" })
                 // off: full screen (a tv). the window always has its title bar
                 out.push({ label: qsTr("Open in a window"), detail: qsTr("A normal window with its title bar and buttons. Off: full screen"), checkable: true, checked: app.title_bar === true, act: "titlebar" })
                 // more than one screen: which one it opens on
                 var outs = Remote.screens()
                 if (outs.length > 1 || app.screen) {
                     var onOut = outs.find(function (o) { return o.name === app.screen })
-                    out.push({ label: qsTr("Screen"), detail: qsTr("Which screen Noonix TV opens on"), checkable: false,
+                    out.push({ label: qsTr("Screen"), detail: qsTr("Which screen Thalia opens on"), checkable: false,
                                value: onOut ? onOut.label : qsTr("Main screen"), act: "screen" })
                 }
             }
@@ -368,7 +368,7 @@ FocusScope {
             out.push({ label: qsTr("Reset controls"), detail: qsTr("The controller and keyboard as they came"), checkable: false, value: qsTr("Reset"), act: "bind-reset" })
         } else if (sid === "about") {
             // who made it, with the website a press away (qr for the phone)
-            out.push({ kind: "brand", label: "Noonix TV", value: version, checkable: false, act: "site" })
+            out.push({ kind: "brand", label: "Thalia", value: version, checkable: false, act: "site" })
             var u = update, st = updateState, det, val
             if (st === "checking") { det = qsTr("Checking…"); val = "" }
             else if (st === "installing") { det = qsTr("Downloading %1").arg(u.latest); val = updatePct + "%" }
@@ -389,7 +389,7 @@ FocusScope {
             out.push({ label: "Trakt", detail: qsTr("Up Next, watch history and scrobbling through the Trakt API. Not affiliated with Trakt."), checkable: false })
             out.push({ label: "OpenSubtitles.com", detail: qsTr("Extra subtitles"), checkable: false })
             out.push({ label: "IntroDB", detail: qsTr("Intro, recap and credits times"), checkable: false })
-            out.push({ label: qsTr("Stremio addons"), detail: qsTr("Noonix TV ships no sources: videos come from your library and the addons and extensions you add"), checkable: false })
+            out.push({ label: qsTr("Stremio addons"), detail: qsTr("Thalia ships no sources: videos come from your library and the addons and extensions you add"), checkable: false })
             out.push({ label: "mpv · FFmpeg", detail: qsTr("Video playback (GPL)"), checkable: false })
             out.push({ label: "Qt", detail: qsTr("The interface (LGPL-3.0)"), checkable: false })
             out.push({ label: "Inter", detail: qsTr("Font by Rasmus Andersson (SIL Open Font License)"), checkable: false })
@@ -455,7 +455,7 @@ FocusScope {
             var outOpts = [{ id: "", label: mainOut ? qsTr("Main screen (%1)").arg(mainOut.label) : qsTr("Main screen") }]
             // the main one is the first choice already (unless it was picked by name before)
             outList.forEach(function (o) { if (!o.main || o.name === app.screen) outOpts.push({ id: o.name, label: o.label }) })
-            choices.open({ title: qsTr("Screen"), detail: qsTr("Which screen Noonix TV opens on. Unplugged, it opens on the main screen"),
+            choices.open({ title: qsTr("Screen"), detail: qsTr("Which screen Thalia opens on. Unplugged, it opens on the main screen"),
                            current: outList.some(function (o) { return o.name === app.screen }) ? app.screen : "",
                            options: outOpts,
                            pick: function (id) { settings.setApp("screen", id); Remote.useScreen(id) } })
@@ -744,7 +744,7 @@ FocusScope {
                         // "created by" in the ui's words, the name always as it's written
                         Text {
                             textFormat: Text.StyledText
-                            text: qsTr("Created by %1").arg("<b>aleksa.sh</b>")
+                            text: qsTr("Based on Noonix TV, created by %1").arg("<b>aleksa.sh</b>")
                             color: br.foc ? Theme.fg : Theme.fg2
                             font { family: Theme.text; pixelSize: 26 * br.u }
                         }

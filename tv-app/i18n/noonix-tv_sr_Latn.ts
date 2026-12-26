@@ -61,12 +61,12 @@
     <context>
         <name>DataError</name>
         <message>
-            <source>Noonix TV can't open its data</source>
-            <translation>Noonix TV ne može da otvori svoje podatke</translation>
+            <source>Thalia can't open its data</source>
+            <translation>Thalia ne može da otvori svoje podatke</translation>
         </message>
         <message>
-            <source>Your profiles and settings are still on this device, they just couldn't be read. Close Noonix TV and open it again. If this comes back, the storage may be full or the file damaged.</source>
-            <translation>Tvoji profili i podešavanja su i dalje na ovom uređaju, samo nisu mogli da se pročitaju. Zatvori Noonix TV i otvori ga ponovo. Ako se ovo ponovi, možda je memorija puna ili je fajl oštećen.</translation>
+            <source>Your profiles and settings are still on this device, they just couldn't be read. Close Thalia and open it again. If this comes back, the storage may be full or the file damaged.</source>
+            <translation>Tvoji profili i podešavanja su i dalje na ovom uređaju, samo nisu mogli da se pročitaju. Zatvori Thalia i otvori ga ponovo. Ako se ovo ponovi, možda je memorija puna ili je fajl oštećen.</translation>
         </message>
         <message>
             <source>Close</source>
@@ -151,8 +151,8 @@
     <context>
         <name>ExitPrompt</name>
         <message>
-            <source>Exit Noonix TV?</source>
-            <translation>Zatvoriti Noonix TV?</translation>
+            <source>Exit Thalia?</source>
+            <translation>Zatvoriti Thalia?</translation>
         </message>
         <message>
             <source>Exit</source>
@@ -310,8 +310,8 @@
             <translation>Dodati ovu ekstenziju?</translation>
         </message>
         <message>
-            <source>Noonix TV doesn't check what an addon or extension offers. Only add ones you trust, for videos you have the right to watch.</source>
-            <translation>Noonix TV ne proverava šta addon ili ekstenzija nudi. Dodaj samo one kojima veruješ, za snimke koje imaš pravo da gledaš.</translation>
+            <source>Thalia doesn't check what an addon or extension offers. Only add ones you trust, for videos you have the right to watch.</source>
+            <translation>Thalia ne proverava šta addon ili ekstenzija nudi. Dodaj samo one kojima veruješ, za snimke koje imaš pravo da gledaš.</translation>
         </message>
     </context>
     <context>
@@ -849,8 +849,8 @@
             <translation>Brisanje napretka nije uspelo</translation>
         </message>
         <message>
-            <source>Saved · Noonix TV picks these again</source>
-            <translation>Zapamćeno · Noonix TV će ih opet birati</translation>
+            <source>Saved · Thalia picks these again</source>
+            <translation>Zapamćeno · Thalia će ih opet birati</translation>
         </message>
         <message>
             <source>Couldn't save that</source>
@@ -885,8 +885,8 @@
             <translation>Nisi povezan na internet</translation>
         </message>
         <message>
-            <source>Noonix TV can't reach the internet right now. Check the connection, then try again.</source>
-            <translation>Noonix TV trenutno ne može da pristupi internetu. Proveri vezu, pa pokušaj ponovo.</translation>
+            <source>Thalia can't reach the internet right now. Check the connection, then try again.</source>
+            <translation>Thalia trenutno ne može da pristupi internetu. Proveri vezu, pa pokušaj ponovo.</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -1548,8 +1548,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Dodati ovaj profil?</translation>
         </message>
         <message>
-            <source>Noonix TV doesn't check what an addon or extension offers. Only add ones you trust, for videos you have the right to watch.</source>
-            <translation>Noonix TV ne proverava šta addon ili ekstenzija nudi. Dodaj samo one kojima veruješ, za snimke koje imaš pravo da gledaš.</translation>
+            <source>Thalia doesn't check what an addon or extension offers. Only add ones you trust, for videos you have the right to watch.</source>
+            <translation>Thalia ne proverava šta addon ili ekstenzija nudi. Dodaj samo one kojima veruješ, za snimke koje imaš pravo da gledaš.</translation>
         </message>
     </context>
     <context>
@@ -1710,16 +1710,16 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Drugi uređaj</translation>
         </message>
         <message>
-            <source>%1's languages, sources and history as a file, for Noonix TV on another device</source>
-            <translation>Jezici, izvori i istorija profila %1 kao fajl, za Noonix TV na drugom uređaju</translation>
+            <source>%1's languages, sources and history as a file, for Thalia on another device</source>
+            <translation>Jezici, izvori i istorija profila %1 kao fajl, za Thalia na drugom uređaju</translation>
         </message>
         <message>
             <source>A .noonix file from another device, as a new profile</source>
             <translation>.noonix fajl sa drugog uređaja, kao novi profil</translation>
         </message>
         <message>
-            <source>Which screen Noonix TV opens on</source>
-            <translation>Na kom ekranu se Noonix TV otvara</translation>
+            <source>Which screen Thalia opens on</source>
+            <translation>Na kom ekranu se Thalia otvara</translation>
         </message>
         <message>
             <source>Built in</source>
@@ -1730,8 +1730,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Jezik, profili, Trakt, izvori, kvalitet slike, titlovi</translation>
         </message>
         <message>
-            <source>Noonix TV ships no sources: videos come from your library and the addons and extensions you add</source>
-            <translation>Noonix TV ne dolazi ni sa jednim izvorom: snimci dolaze iz tvoje biblioteke i addona i ekstenzija koje dodaš</translation>
+            <source>Thalia ships no sources: videos come from your library and the addons and extensions you add</source>
+            <translation>Thalia ne dolazi ni sa jednim izvorom: snimci dolaze iz tvoje biblioteke i addona i ekstenzija koje dodaš</translation>
         </message>
         <message>
             <source>Preferred release patterns</source>
@@ -1750,16 +1750,16 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Sačuvano</translation>
         </message>
         <message>
-            <source>Which screen Noonix TV opens on. Unplugged, it opens on the main screen</source>
-            <translation>Na kom ekranu se Noonix TV otvara. Ako je isključen, otvara se na glavnom ekranu</translation>
+            <source>Which screen Thalia opens on. Unplugged, it opens on the main screen</source>
+            <translation>Na kom ekranu se Thalia otvara. Ako je isključen, otvara se na glavnom ekranu</translation>
         </message>
         <message>
             <source>Version %1</source>
             <translation>Verzija %1</translation>
         </message>
         <message>
-            <source>Created by %1</source>
-            <translation>Autor: %1</translation>
+            <source>Based on Noonix TV, created by %1</source>
+            <translation>Zasnovano na Noonix TV. Autor: %1</translation>
         </message>
         <message>
             <source>Change</source>
@@ -1874,8 +1874,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>TMDB je odbio trenutni ključ: dodaj svoj (themoviedb.org › Settings › API)</translation>
         </message>
         <message>
-            <source>Optional: Noonix TV's own key is built in</source>
-            <translation>Nije obavezno: Noonix TV već ima svoj ključ</translation>
+            <source>Optional: Thalia's own key is built in</source>
+            <translation>Nije obavezno: Thalia već ima svoj ključ</translation>
         </message>
         <message>
             <source>Not set: home stays empty</source>
@@ -1954,24 +1954,24 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>U meniju aplikacija</translation>
         </message>
         <message>
-            <source>Installed with Noonix TV</source>
-            <translation>Instalirano uz Noonix TV</translation>
+            <source>Installed with Thalia</source>
+            <translation>Instalirano uz Thalia</translation>
         </message>
         <message>
             <source>Add to the app menu</source>
             <translation>Dodaj u meni aplikacija</translation>
         </message>
         <message>
-            <source>Find Noonix TV with your other apps</source>
-            <translation>Noonix TV će biti uz ostale aplikacije</translation>
+            <source>Find Thalia with your other apps</source>
+            <translation>Thalia će biti uz ostale aplikacije</translation>
         </message>
         <message>
             <source>Open at login</source>
             <translation>Otvori pri prijavi</translation>
         </message>
         <message>
-            <source>Starts Noonix TV when you sign in to this PC</source>
-            <translation>Pokreće Noonix TV kad se prijaviš na računar</translation>
+            <source>Starts Thalia when you sign in to this PC</source>
+            <translation>Pokreće Thalia kad se prijaviš na računar</translation>
         </message>
         <message>
             <source>Screen</source>
@@ -2413,8 +2413,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Izaberi jezik</translation>
         </message>
         <message>
-            <source>Welcome to Noonix TV</source>
-            <translation>Dobro došli u Noonix TV</translation>
+            <source>Welcome to Thalia</source>
+            <translation>Dobro došli u Thalia</translation>
         </message>
         <message>
             <source>Who watches here?</source>
@@ -2461,16 +2461,16 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Svako ima svoje „Sledeće“, napredak i izbor jezika.</translation>
         </message>
         <message>
-            <source>The languages you like to hear, best first. Noonix TV picks the audio track in this order. Right jumps to Continue.</source>
-            <translation>Jezici koje voliš da slušaš, od najdražeg. Noonix TV bira zvuk tim redom. Desno skače na Nastavi.</translation>
+            <source>The languages you like to hear, best first. Thalia picks the audio track in this order. Right jumps to Continue.</source>
+            <translation>Jezici koje voliš da slušaš, od najdražeg. Thalia bira zvuk tim redom. Desno skače na Nastavi.</translation>
         </message>
         <message>
-            <source>Subtitle languages, best first. Noonix TV turns on the first one a video has and can find the ones it doesn't. Right jumps to Continue.</source>
-            <translation>Jezici titlova, od najdražeg. Noonix TV uključuje prvi koji video ima, a one koje nema može sam da nađe. Desno skače na Nastavi.</translation>
+            <source>Subtitle languages, best first. Thalia turns on the first one a video has and can find the ones it doesn't. Right jumps to Continue.</source>
+            <translation>Jezici titlova, od najdražeg. Thalia uključuje prvi koji video ima, a one koje nema može sam da nađe. Desno skače na Nastavi.</translation>
         </message>
         <message>
-            <source>Logins expire when nothing uses them for a while. Noonix TV can check them once a day.</source>
-            <translation>Prijave ističu kad ih niko duže ne koristi. Noonix TV može da ih proverava jednom dnevno.</translation>
+            <source>Logins expire when nothing uses them for a while. Thalia can check them once a day.</source>
+            <translation>Prijave ističu kad ih niko duže ne koristi. Thalia može da ih proverava jednom dnevno.</translation>
         </message>
         <message>
             <source>These can be changed any time in Settings.</source>
@@ -2481,8 +2481,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Prijavljen profil</translation>
         </message>
         <message>
-            <source>Sign in once more: Trakt now connects through Noonix TV itself</source>
-            <translation>Prijavi se još jednom: Trakt se sada povezuje preko samog Noonix TV-a</translation>
+            <source>Sign in once more: Trakt now connects through Thalia itself</source>
+            <translation>Prijavi se još jednom: Trakt se sada povezuje preko samog Thalia-a</translation>
         </message>
         <message>
             <source>Not signed in</source>
@@ -2553,12 +2553,12 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Pročitaj ovo, pa se složi da nastaviš.</translation>
         </message>
         <message>
-            <source>Noonix TV plays the videos on this PC and the sources you add yourself. Pick the folders your movies and shows are in; an addon or extension is optional.</source>
-            <translation>Noonix TV pušta snimke sa ovog računara i izvore koje sam dodaš. Izaberi foldere u kojima su ti filmovi i serije; addon ili ekstenzija nisu obavezni.</translation>
+            <source>Thalia plays the videos on this PC and the sources you add yourself. Pick the folders your movies and shows are in; an addon or extension is optional.</source>
+            <translation>Thalia pušta snimke sa ovog računara i izvore koje sam dodaš. Izaberi foldere u kojima su ti filmovi i serije; addon ili ekstenzija nisu obavezni.</translation>
         </message>
         <message>
-            <source>Noonix TV plays the videos on this device and the sources you add yourself. Pick the folders your movies and shows are in; an addon or extension is optional.</source>
-            <translation>Noonix TV pušta snimke sa ovog uređaja i izvore koje sam dodaš. Izaberi foldere u kojima su ti filmovi i serije; addon ili ekstenzija nisu obavezni.</translation>
+            <source>Thalia plays the videos on this device and the sources you add yourself. Pick the folders your movies and shows are in; an addon or extension is optional.</source>
+            <translation>Thalia pušta snimke sa ovog uređaja i izvore koje sam dodaš. Izaberi foldere u kojima su ti filmovi i serije; addon ili ekstenzija nisu obavezni.</translation>
         </message>
         <message>
             <source>How fast this internet connection and this device are. The next step picks a picture quality from it.</source>
@@ -2601,8 +2601,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Jezici</translation>
         </message>
         <message>
-            <source>Checked while Noonix TV is open</source>
-            <translation>Proverava se dok je Noonix TV otvoren</translation>
+            <source>Checked while Thalia is open</source>
+            <translation>Proverava se dok je Thalia otvoren</translation>
         </message>
         <message>
             <source>This PC has no systemd timers: logins are checked whenever the app runs</source>
@@ -2613,8 +2613,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Proveravaj prijave jednom dnevno (preporučeno)</translation>
         </message>
         <message>
-            <source>Trakt, OpenSubtitles and your debrid keys, even on days Noonix TV stays closed</source>
-            <translation>Trakt, OpenSubtitles i tvoji debrid ključevi, i danima kad je Noonix TV zatvoren</translation>
+            <source>Trakt, OpenSubtitles and your debrid keys, even on days Thalia stays closed</source>
+            <translation>Trakt, OpenSubtitles i tvoji debrid ključevi, i danima kad je Thalia zatvoren</translation>
         </message>
         <message>
             <source>Run</source>
@@ -2645,12 +2645,12 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Opciono: Trakt drži odgledano u sinhronizaciji. Klikni profil da ga prijaviš ili odjaviš, a možeš i da preskočiš za sad.</translation>
         </message>
         <message>
-            <source>The languages you like to hear, best first. Noonix TV picks the audio track in this order.</source>
-            <translation>Jezici koje voliš da slušaš, od najdražeg. Noonix TV bira zvuk tim redom.</translation>
+            <source>The languages you like to hear, best first. Thalia picks the audio track in this order.</source>
+            <translation>Jezici koje voliš da slušaš, od najdražeg. Thalia bira zvuk tim redom.</translation>
         </message>
         <message>
-            <source>Subtitle languages, best first. Noonix TV turns on the first one a video has and can find the ones it doesn't.</source>
-            <translation>Jezici titlova, od najdražeg. Noonix TV uključuje prvi koji video ima, a one koje nema može sam da nađe.</translation>
+            <source>Subtitle languages, best first. Thalia turns on the first one a video has and can find the ones it doesn't.</source>
+            <translation>Jezici titlova, od najdražeg. Thalia uključuje prvi koji video ima, a one koje nema može sam da nađe.</translation>
         </message>
         <message>
             <source>Not measured yet</source>
@@ -2665,24 +2665,24 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>U meniju aplikacija</translation>
         </message>
         <message>
-            <source>Installed with Noonix TV</source>
-            <translation>Instalirano uz Noonix TV</translation>
+            <source>Installed with Thalia</source>
+            <translation>Instalirano uz Thalia</translation>
         </message>
         <message>
             <source>Add to the app menu</source>
             <translation>Dodaj u meni aplikacija</translation>
         </message>
         <message>
-            <source>Find Noonix TV with your other apps</source>
-            <translation>Noonix TV će biti uz ostale aplikacije</translation>
+            <source>Find Thalia with your other apps</source>
+            <translation>Thalia će biti uz ostale aplikacije</translation>
         </message>
         <message>
             <source>Open at login</source>
             <translation>Otvori pri prijavi</translation>
         </message>
         <message>
-            <source>Starts Noonix TV when you sign in, handy on a PC made for the TV</source>
-            <translation>Pokreće Noonix TV kad se prijaviš, zgodno za računar namenjen televizoru</translation>
+            <source>Starts Thalia when you sign in, handy on a PC made for the TV</source>
+            <translation>Pokreće Thalia kad se prijaviš, zgodno za računar namenjen televizoru</translation>
         </message>
         <message>
             <source>Match the TV's refresh rate</source>
@@ -2745,8 +2745,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Nastaviti bez addona ili ekstenzije?</translation>
         </message>
         <message>
-            <source>Noonix TV will play only the videos in your folders. You can add an addon or extension any time in Settings › Sources.</source>
-            <translation>Noonix TV će puštati samo snimke iz tvojih foldera. Addon ili ekstenziju možeš dodati bilo kad u Podešavanja › Izvori.</translation>
+            <source>Thalia will play only the videos in your folders. You can add an addon or extension any time in Settings › Sources.</source>
+            <translation>Thalia će puštati samo snimke iz tvojih foldera. Addon ili ekstenziju možeš dodati bilo kad u Podešavanja › Izvori.</translation>
         </message>
         <message>
             <source>Add One</source>
@@ -2769,20 +2769,20 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Korak %1 od %2</translation>
         </message>
         <message>
-            <source>Noonix TV is only a player. It comes with no videos and no sources: it plays the files on your PC and whatever addons or extensions you add yourself.</source>
-            <translation>Noonix TV je samo plejer. Ne dolazi ni sa jednim snimkom ni izvorom: pušta fajlove sa tvog računara i addone ili ekstenzije koje sam dodaš.</translation>
+            <source>Thalia is only a player. It comes with no videos and no sources: it plays the files on your PC and whatever addons or extensions you add yourself.</source>
+            <translation>Thalia je samo plejer. Ne dolazi ni sa jednim snimkom ni izvorom: pušta fajlove sa tvog računara i addone ili ekstenzije koje sam dodaš.</translation>
         </message>
         <message>
-            <source>Noonix TV is only a player. It comes with no videos and no sources: it plays the files on your device and whatever addons or extensions you add yourself.</source>
-            <translation>Noonix TV je samo plejer. Ne dolazi ni sa jednim snimkom ni izvorom: pušta fajlove sa tvog uređaja i addone ili ekstenzije koje sam dodaš.</translation>
+            <source>Thalia is only a player. It comes with no videos and no sources: it plays the files on your device and whatever addons or extensions you add yourself.</source>
+            <translation>Thalia je samo plejer. Ne dolazi ni sa jednim snimkom ni izvorom: pušta fajlove sa tvog uređaja i addone ili ekstenzije koje sam dodaš.</translation>
         </message>
         <message>
             <source>You're responsible for what you watch and download with it. Only use videos you have the right to, and follow the laws where you live.</source>
             <translation>Ti odgovaraš za ono što preko njega gledaš i preuzimaš. Koristi samo snimke na koje imaš pravo i poštuj zakone zemlje u kojoj živiš.</translation>
         </message>
         <message>
-            <source>Noonix TV is free software (GNU GPL 3.0) and comes with no warranty. Full terms: github.com/dzeliks/noonix-tv › TERMS.md</source>
-            <translation>Noonix TV je slobodan softver (GNU GPL 3.0) i dolazi bez ikakve garancije. Puni uslovi: github.com/dzeliks/noonix-tv › TERMS.md</translation>
+            <source>Thalia is free software (GNU GPL 3.0), based on Noonix TV, and comes with no warranty. Full terms: github.com/dzeliks/noonix-tv › TERMS.md</source>
+            <translation>Thalia je slobodan softver (GNU GPL 3.0), zasnovan na Noonix TV, i dolazi bez ikakve garancije. Puni uslovi: github.com/dzeliks/noonix-tv › TERMS.md</translation>
         </message>
         <message>
             <source>Tap to open %1, then enter</source>
@@ -2809,8 +2809,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Nastavi</translation>
         </message>
         <message>
-            <source>Without it Noonix TV can only guess what this connection and this device can play, so some videos may stutter or not play at all. You can set the picture quality yourself any time in Settings › Quality.</source>
-            <translation>Bez nje Noonix TV može samo da pogađa šta ova veza i ovaj uređaj mogu da puste, pa neki video može da secka ili da se uopšte ne pusti. Kvalitet slike uvek možeš da podesiš u Podešavanja › Kvalitet.</translation>
+            <source>Without it Thalia can only guess what this connection and this device can play, so some videos may stutter or not play at all. You can set the picture quality yourself any time in Settings › Quality.</source>
+            <translation>Bez nje Thalia može samo da pogađa šta ova veza i ovaj uređaj mogu da puste, pa neki video može da secka ili da se uopšte ne pusti. Kvalitet slike uvek možeš da podesiš u Podešavanja › Kvalitet.</translation>
         </message>
         <message>
             <source>Skip for Now</source>
@@ -2879,8 +2879,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Napredno</translation>
         </message>
         <message>
-            <source>In AIOStreams open Formatter, choose Custom and paste these as Name and Description. Noonix TV then reads every detail exactly.</source>
-            <translation>U AIOStreams-u otvori Formatter, izaberi Custom i nalepi ovo kao Name i Description. Tada Noonix TV tačno čita svaki detalj.</translation>
+            <source>In AIOStreams open Formatter, choose Custom and paste these as Name and Description. Thalia then reads every detail exactly.</source>
+            <translation>U AIOStreams-u otvori Formatter, izaberi Custom i nalepi ovo kao Name i Description. Tada Thalia tačno čita svaki detalj.</translation>
         </message>
         <message>
             <source>Copy</source>
@@ -3030,8 +3030,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Nije prepoznato: %1</translation>
         </message>
         <message>
-            <source>Runs by itself every time Noonix TV opens</source>
-            <translation>Pokreće se samo svaki put kad se Noonix TV otvori</translation>
+            <source>Runs by itself every time Thalia opens</source>
+            <translation>Pokreće se samo svaki put kad se Thalia otvori</translation>
         </message>
         <message>
             <source>Addons and extensions</source>
@@ -3146,12 +3146,12 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Strimuj torente na TV-e</translation>
         </message>
         <message>
-            <source>Noonix TV on an LG or Samsung TV plays torrent sources through this device. Each TV asks here first</source>
-            <translation>Noonix TV na LG ili Samsung TV-u pušta torent izvore preko ovog uređaja. Svaki TV prvo pita ovde</translation>
+            <source>Thalia on an LG or Samsung TV plays torrent sources through this device. Each TV asks here first</source>
+            <translation>Thalia na LG ili Samsung TV-u pušta torent izvore preko ovog uređaja. Svaki TV prvo pita ovde</translation>
         </message>
         <message>
-            <source>On the TV: Settings › Streaming server › %1, while Noonix TV is open here. Only on a home network you trust</source>
-            <translation>Na TV-u: Podešavanja › Server za strimovanje › %1, dok je Noonix TV ovde otvoren. Samo na kućnoj mreži kojoj veruješ</translation>
+            <source>On the TV: Settings › Streaming server › %1, while Thalia is open here. Only on a home network you trust</source>
+            <translation>Na TV-u: Podešavanja › Server za strimovanje › %1, dok je Thalia ovde otvoren. Samo na kućnoj mreži kojoj veruješ</translation>
         </message>
         <message>
             <source>Forget allowed TVs</source>
@@ -3197,16 +3197,16 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Debrid servis (TorBox, Real-Debrid, AllDebrid i drugi) je plaćeni servis koji preuzima snimke na svoje brze servere, a ti gledaš odatle. Brzo kreće i ide glatko.</translation>
         </message>
         <message>
-            <source>An addon or extension you added asks for your key from the service. Noonix TV sends it only to the addresses that extension listed.</source>
-            <translation>Addon ili ekstenzija koju si dodao traži tvoj ključ sa tog servisa. Noonix TV ga šalje samo na adrese koje je ta ekstenzija navela.</translation>
+            <source>An addon or extension you added asks for your key from the service. Thalia sends it only to the addresses that extension listed.</source>
+            <translation>Addon ili ekstenzija koju si dodao traži tvoj ključ sa tog servisa. Thalia ga šalje samo na adrese koje je ta ekstenzija navela.</translation>
         </message>
         <message>
             <source>Only watch what you have the right to. You're responsible for the sources you add.</source>
             <translation>Gledaj samo ono na šta imaš pravo. Ti odgovaraš za izvore koje dodaš.</translation>
         </message>
         <message>
-            <source>A source of yours can answer with torrents: the video comes straight from other people who have it. Noonix TV only downloads, it never shares pieces back, and deletes the file when you stop.</source>
-            <translation>Neki tvoj izvor može da odgovori torentima: snimak stiže direktno od drugih ljudi koji ga imaju. Noonix TV samo preuzima, nikad ne deli delove nazad, i briše fajl kad prekineš.</translation>
+            <source>A source of yours can answer with torrents: the video comes straight from other people who have it. Thalia only downloads, it never shares pieces back, and deletes the file when you stop.</source>
+            <translation>Neki tvoj izvor može da odgovori torentima: snimak stiže direktno od drugih ljudi koji ga imaju. Thalia samo preuzima, nikad ne deli delove nazad, i briše fajl kad prekineš.</translation>
         </message>
         <message>
             <source>It can be slower to start, and videos few people have may not play. Others in the swarm can see your IP address.</source>
@@ -3908,8 +3908,8 @@ Ono što ne valja sređuje se automatski.</translation>
             <translation>Nabavi yt-dlp</translation>
         </message>
         <message>
-            <source>A free tool that lets Noonix TV play trailers here, in its own player like an episode, instead of in your browser.</source>
-            <translation>Besplatan alat uz koji Noonix TV pušta trejlere ovde, u svom plejeru kao epizodu, umesto u pregledaču.</translation>
+            <source>A free tool that lets Thalia play trailers here, in its own player like an episode, instead of in your browser.</source>
+            <translation>Besplatan alat uz koji Thalia pušta trejlere ovde, u svom plejeru kao epizodu, umesto u pregledaču.</translation>
         </message>
         <message>
             <source>Its page shows how to install it on this computer.</source>

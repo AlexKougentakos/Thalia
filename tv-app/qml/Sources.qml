@@ -249,7 +249,7 @@ FocusScope {
                     wrapMode: Text.WordWrap
                     color: Theme.fg2
                     font { family: Theme.text; pixelSize: 20 * sheet.u }
-                    text: qsTr("In AIOStreams open Formatter, choose Custom and paste these as Name and Description. Noonix TV then reads every detail exactly.")
+                    text: qsTr("In AIOStreams open Formatter, choose Custom and paste these as Name and Description. Thalia then reads every detail exactly.")
                 }
                 Text {
                     width: parent.width

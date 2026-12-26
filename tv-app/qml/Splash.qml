@@ -1,16 +1,14 @@
 import QtQuick
 
-// launch splash: the pink blooms out of the black window while the lockup (the overlay's launch
-// card: same gradient, same lockup in the same place) slides up into place. with
-// NOONIX_SPLASH_FAST=1 it starts on that card at once, so a card shown before can dissolve over
-// it unseen. then the kitty glides to the middle while the
-// name slides in behind it, its antennas sway from the move, it smiles, leans in and shrinks
-// away to the middle as the pink fades off the ui. everything runs on animators (render
-// thread): the ui is busy building itself underneath meanwhile. a key, a button, a click or a tap
-// takes the quick way out; settings › fast intro does that every time, from the card.
+// launch splash: the stage lights up out of the black window and a spotlight finds thalia, the muse of
+// comedy: her mask rises into it with her name (the lockup). then the mask glides to the middle while
+// the name slides in behind it, it breaks into a laugh, leans in and shrinks away to the middle as the
+// stage fades off the ui. everything runs on animators (render thread): the ui is busy building itself
+// underneath meanwhile. a key, a button, a click or a tap takes the quick way out; settings › fast
+// intro does that every time, from the lockup.
 FocusScope {
     id: splash
-    property Item ui: null              // eases into place as the pink goes
+    property Item ui: null              // eases into place as the stage goes
     property bool revealed: false       // the launch card is gone (or there was none)
     property bool ready: false          // what's underneath has its content
     property string phase: "waiting"    // waiting, playing, done
@@ -22,7 +20,7 @@ FocusScope {
     signal finished()
 
     // the card's lockup (the overlay tools/make_tiles.py): an 800x480 art box at 62.5 % of the
-    // width, centred; icon 168 at x 91, name 88 px bold at x 289 on a baseline of 270.8. everything
+    // width, centred; mask box 240 at x 55, name 88 px bold at x 289 on a baseline of 270.8. everything
     // moves in the box's own units: a window that resizes mid-glide (full screen coming late, another
     // screen) only rescales the box, the icon still lands in the middle and the name all the way in
     readonly property real k: width * 0.625 / 800
@@ -30,7 +28,7 @@ FocusScope {
     readonly property real by: (height - 480 * k) / 2
     readonly property real shift: 400 - 175        // the icon's centre to the box's middle
     readonly property real slow: Desktop.splashSlow   // dev: NOONIX_SPLASH_SLOW=4 for recordings
-    readonly property real res: Math.max(0.25, 168 * k * 1.25 * Theme.dpr / 1024)   // svg px per icon unit
+    readonly property real res: Math.max(0.25, 240 * k * 1.25 * Theme.dpr / 1024)   // svg px per icon unit
 
     function play() {
         if (phase !== "waiting" || !introDone) return
@@ -39,8 +37,6 @@ FocusScope {
         starting()
         if (skipped) { out.start(); return }
         show.start()
-        antL.swing.start()
-        antR.swing.start()
     }
     onRevealedChanged: {
         if (revealed && intro && !introDone && !introAnim.running) introAnim.start()
@@ -68,33 +64,14 @@ FocusScope {
         required property string file
         required property rect box      // icon units (the svg's viewBox)
         x: box.x; y: box.y; width: box.width; height: box.height
-        source: "assets/kitty/" + file + ".svg"
+        source: "assets/thalia/" + file + ".svg"
         sourceSize: Qt.size(Math.ceil(box.width * splash.res), Math.ceil(box.height * splash.res))
         smooth: true
         mipmap: !Theme.android
     }
-    // one antenna: sways about the knob (the box's bottom centre), dragged by the glide and
-    // springing back; amp -1 mirrors it, so the pair opens and closes like a v
-    component Antenna: Part {
-        id: ant
-        property real amp: 1
-        property int lag: 0
-        box: Qt.rect(312, 100, 400, 312)
-        transformOrigin: Item.Bottom
-        readonly property var swing: SequentialAnimation {
-            PauseAnimation { duration: ant.lag * splash.slow }
-            RotationAnimator { target: ant; from: 0; to: -7 * ant.amp; duration: 310 * splash.slow; easing.type: Easing.OutSine }
-            RotationAnimator { target: ant; from: -7 * ant.amp; to: 9 * ant.amp; duration: 430 * splash.slow; easing.type: Easing.InOutSine }
-            RotationAnimator { target: ant; from: 9 * ant.amp; to: -5 * ant.amp; duration: 320 * splash.slow; easing.type: Easing.InOutSine }
-            RotationAnimator { target: ant; from: -5 * ant.amp; to: 2.5 * ant.amp; duration: 280 * splash.slow; easing.type: Easing.InOutSine }
-            RotationAnimator { target: ant; from: 2.5 * ant.amp; to: -1 * ant.amp; duration: 260 * splash.slow; easing.type: Easing.InOutSine }
-            RotationAnimator { target: ant; from: -1 * ant.amp; to: 0; duration: 240 * splash.slow; easing.type: Easing.OutSine }
-        }
-    }
+    readonly property var brand: ({ c1: "#23285c", c2: "#0b0c1f", glow: Qt.vector4d(1.0, 0.878, 0.541, 0.10) })
 
-    readonly property var brand: ({ c1: "#D93D8A", c2: "#4A0E2F", glow: Qt.vector4d(1.0, 0.761, 0.882, 0.14) })   // the overlay brands.js "noonix-tv"
-
-    // what the pink blooms out of (and the ui shows through once it's gone)
+    // what the stage comes out of (and the ui shows through once it's gone)
     Shield { onPressed: splash.skip() }
     Rectangle {
         id: dark
@@ -133,7 +110,7 @@ FocusScope {
                 id: name
                 x: 114
                 y: 270.8 - baselineOffset
-                text: "Noonix TV"
+                text: "Thalia"
                 color: "white"
                 renderType: Text.CurveRendering
                 font { family: Theme.display; weight: Font.Bold; pixelSize: 88; letterSpacing: -2 }
@@ -142,14 +119,25 @@ FocusScope {
 
         Item {
             id: logo
-            x: 91
-            y: 156
-            opacity: splash.intro ? 0 : 1
-            width: 168; height: width
+            x: 55
+            y: 118
+            width: 240; height: width
+            // the spotlight: from the top of the screen, follows the mask but never leans in with it
+            Image {
+                id: beam
+                x: (parent.width - width) / 2
+                y: -splash.by / splash.k - logo.y - 10
+                width: height
+                height: splash.height / splash.k + 20
+                source: "assets/thalia/beam.svg"
+                sourceSize: Qt.size(Math.ceil(splash.height * Theme.dpr), Math.ceil(splash.height * Theme.dpr))
+                opacity: splash.intro ? 0 : 1
+            }
             // the rise is an offset: the window may still be growing to full screen as it starts (windows)
             Item {
                 id: lift
                 width: parent.width; height: parent.height
+                opacity: splash.intro ? 0 : 1
                 Item {
                     id: zoom
                     anchors.fill: parent
@@ -157,20 +145,14 @@ FocusScope {
                         width: 1024; height: 1024
                         scale: logo.width / 1024
                         transformOrigin: Item.TopLeft
-                        Part { file: "plate"; box: Qt.rect(0, 0, 1024, 1024) }
-                        Antenna { id: antL; file: "antenna-left" }
-                        // mirrored, same beat: they spread apart, swing back together and settle
-                        Antenna { id: antR; file: "antenna-right"; amp: -1 }
-                        Part { file: "head"; box: Qt.rect(232, 300, 560, 544) }
+                        Part { file: "mask"; box: Qt.rect(160, 260, 704, 660) }
                         // each eye closes into itself, then opens again as a happy arc in the same spot
-                        Part { id: eyeL; file: "eye-left"; box: Qt.rect(376, 544, 88, 112) }
-                        Part { id: eyeR; file: "eye-right"; box: Qt.rect(560, 544, 88, 112) }
-                        Part { id: happyL; file: "eye-happy-left"; box: Qt.rect(376, 544, 88, 112); opacity: 0 }
-                        Part { id: happyR; file: "eye-happy-right"; box: Qt.rect(560, 544, 88, 112); opacity: 0 }
-                        Part { file: "features"; box: Qt.rect(280, 640, 464, 96) }
-                        Part { id: mouth; file: "mouth"; box: Qt.rect(456, 688, 112, 48) }
-                        Part { id: smile; file: "smile"; box: Qt.rect(432, 680, 160, 112); opacity: 0; transformOrigin: Item.Top }
-                        Part { id: blush; file: "blush"; box: Qt.rect(334, 662, 356, 56); opacity: 0.5625 }   // 0.45 of the svg's 0.8
+                        Part { id: eyeL; file: "eye-left"; box: Qt.rect(278, 390, 200, 160) }
+                        Part { id: eyeR; file: "eye-right"; box: Qt.rect(546, 390, 200, 160) }
+                        Part { id: happyL; file: "eye-happy-left"; box: Qt.rect(278, 390, 200, 160); opacity: 0 }
+                        Part { id: happyR; file: "eye-happy-right"; box: Qt.rect(546, 390, 200, 160); opacity: 0 }
+                        Part { id: mouth; file: "mouth"; box: Qt.rect(350, 620, 324, 120) }
+                        Part { id: laugh; file: "laugh"; box: Qt.rect(320, 606, 384, 204); opacity: 0; transformOrigin: Item.Top }
                     }
                 }
             }
@@ -192,7 +174,7 @@ FocusScope {
     readonly property var rise: [0.16, 1.0, 0.3, 1.0, 1, 1]
     readonly property real riseBy: 70
 
-    // the intro: the pink fades in over the black while the lockup rises into its place, a breath
+    // the intro: the stage fades in over the black, the light comes on and the lockup rises into it, a breath
     SequentialAnimation {
         id: introAnim
         ParallelAnimation {
@@ -200,7 +182,14 @@ FocusScope {
             OpacityAnimator { target: light; from: 0; to: 1; duration: 700 * splash.slow; easing.type: Easing.InOutSine }
             YAnimator { target: lift; from: splash.riseBy; to: 0; duration: 900 * splash.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: splash.rise }
             YAnimator { target: nameClip; from: splash.riseBy; to: 0; duration: 900 * splash.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: splash.rise }
-            OpacityAnimator { target: logo; from: 0; to: 1; duration: 550 * splash.slow; easing.type: Easing.OutSine }
+            OpacityAnimator { target: lift; from: 0; to: 1; duration: 550 * splash.slow; easing.type: Easing.OutSine }
+            // switched on, not faded: a first flicker, then full
+            SequentialAnimation {
+                PauseAnimation { duration: 180 * splash.slow }
+                OpacityAnimator { target: beam; from: 0; to: 0.6; duration: 70 * splash.slow }
+                OpacityAnimator { target: beam; from: 0.6; to: 0.2; duration: 80 * splash.slow }
+                OpacityAnimator { target: beam; from: 0.2; to: 1; duration: 260 * splash.slow; easing.type: Easing.OutSine }
+            }
             OpacityAnimator { target: nameClip; from: 0; to: 1; duration: 550 * splash.slow; easing.type: Easing.OutSine }
         }
         PauseAnimation { duration: 200 * splash.slow }
@@ -210,11 +199,11 @@ FocusScope {
     ParallelAnimation {
         id: show
         // the icon to the middle; the name goes the other way, all of it in behind the icon
-        XAnimator { target: logo; from: 91; to: 91 + splash.shift; duration: 1000 * splash.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: splash.glide }
+        XAnimator { target: logo; from: 55; to: 55 + splash.shift; duration: 1000 * splash.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: splash.glide }
         XAnimator { target: nameClip; from: 175; to: 175 + splash.shift; duration: 1000 * splash.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: splash.glide }
         XAnimator { target: name; from: 114; to: -name.width - 4; duration: 1000 * splash.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: splash.glide }
-        // the smile: eyes close into themselves and open as happy arcs, the mouth grows open
-        // from under the nose as the old one goes, cheeks warm up. staggered, never two faces at once
+        // the laugh: eyes close into themselves and open as happy arcs, the mouth grows open
+        // as the small smile goes. staggered, never two faces at once
         SequentialAnimation {
             PauseAnimation { duration: 1160 * splash.slow }
             ParallelAnimation {
@@ -226,8 +215,8 @@ FocusScope {
                 SequentialAnimation {
                     PauseAnimation { duration: 70 * splash.slow }
                     ParallelAnimation {
-                        OpacityAnimator { target: smile; from: 0; to: 1; duration: 140 * splash.slow }
-                        ScaleAnimator { target: smile; from: 0.45; to: 1; duration: 420 * splash.slow; easing.type: Easing.OutCubic }
+                        OpacityAnimator { target: laugh; from: 0; to: 1; duration: 140 * splash.slow }
+                        ScaleAnimator { target: laugh; from: 0.45; to: 1; duration: 420 * splash.slow; easing.type: Easing.OutCubic }
                     }
                 }
                 SequentialAnimation {
@@ -239,10 +228,9 @@ FocusScope {
                         ScaleAnimator { target: happyR; from: 0.4; to: 1; duration: 360 * splash.slow; easing.type: Easing.OutCubic }
                     }
                 }
-                OpacityAnimator { target: blush; from: 0.5625; to: 1; duration: 520 * splash.slow; easing.type: Easing.InOutSine }
             }
         }
-        // lean in, then all the way out to the middle as the pink lifts off the ui
+        // lean in, then all the way out to the middle as the stage lifts off the ui
         SequentialAnimation {
             PauseAnimation { duration: 1920 * splash.slow }
             ScaleAnimator { target: zoom; from: 1; to: 1.08; duration: 380 * splash.slow; easing.type: Easing.InOutSine }
@@ -251,6 +239,7 @@ FocusScope {
         SequentialAnimation {
             PauseAnimation { duration: 2440 * splash.slow }
             ParallelAnimation {
+                OpacityAnimator { target: beam; from: 1; to: 0; duration: 420 * splash.slow; easing.type: Easing.InOutSine }
                 OpacityAnimator { target: bg; from: 1; to: 0; duration: 520 * splash.slow; easing.type: Easing.InOutSine }
                 OpacityAnimator { target: light; from: 1; to: 0; duration: 520 * splash.slow; easing.type: Easing.InOutSine }
                 OpacityAnimator { target: dark; to: 0; duration: 520 * splash.slow; easing.type: Easing.InOutSine }
@@ -265,6 +254,7 @@ FocusScope {
         id: out
         ScaleAnimator { target: zoom; to: 0; duration: 300; easing.type: Easing.InCubic }
         OpacityAnimator { target: name; to: 0; duration: 150 }
+        OpacityAnimator { target: beam; to: 0; duration: 220 }
         OpacityAnimator { target: bg; to: 0; duration: 300; easing.type: Easing.InOutSine }
         OpacityAnimator { target: light; to: 0; duration: 300; easing.type: Easing.InOutSine }
         OpacityAnimator { target: dark; to: 0; duration: 300; easing.type: Easing.InOutSine }

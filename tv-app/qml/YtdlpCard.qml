@@ -65,7 +65,7 @@ FocusScope {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: qsTr("A free tool that lets Noonix TV play trailers here, in its own player like an episode, instead of in your browser.")
+                text: qsTr("A free tool that lets Thalia play trailers here, in its own player like an episode, instead of in your browser.")
                 color: Theme.fg2
                 font { family: Theme.text; pixelSize: 27 * yc.u; weight: Font.Medium }
             }

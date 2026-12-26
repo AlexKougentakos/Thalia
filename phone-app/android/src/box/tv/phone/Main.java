@@ -132,7 +132,8 @@ public class Main extends Activity {
                 c.setReadTimeout(3000);
                 byte[] buf = new byte[600];
                 int got = c.getInputStream().read(buf);
-                final boolean us = c.getResponseCode() == 200 && got > 0 && new String(buf, 0, got, "UTF-8").contains("\"TV Box\"");
+                final String who = got > 0 ? new String(buf, 0, got, "UTF-8") : "";
+                final boolean us = c.getResponseCode() == 200 && (who.contains("\"Thalia\"") || who.contains("\"TV Box\""));
                 c.disconnect();
                 if (us) ui.post(() -> show(ip, n));
             } catch (Exception ignored) { }

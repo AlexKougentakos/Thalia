@@ -24,10 +24,10 @@ FocusScope {
 
     readonly property var texts: help.topic === "debrid" ? [
         qsTr("A debrid service (TorBox, Real-Debrid, AllDebrid and others) is a paid service that fetches videos to its own fast servers, and you watch from there. It starts quickly and plays smoothly."),
-        qsTr("An addon or extension you added asks for your key from the service. Noonix TV sends it only to the addresses that extension listed."),
+        qsTr("An addon or extension you added asks for your key from the service. Thalia sends it only to the addresses that extension listed."),
         qsTr("Only watch what you have the right to. You're responsible for the sources you add.")
     ] : [
-        qsTr("A source of yours can answer with torrents: the video comes straight from other people who have it. Noonix TV only downloads, it never shares pieces back, and deletes the file when you stop."),
+        qsTr("A source of yours can answer with torrents: the video comes straight from other people who have it. Thalia only downloads, it never shares pieces back, and deletes the file when you stop."),
         qsTr("It can be slower to start, and videos few people have may not play. Others in the swarm can see your IP address."),
         qsTr("Downloading videos you have no right to is illegal in many countries. Use it at your own risk, and only for what you're allowed to watch.")
     ]

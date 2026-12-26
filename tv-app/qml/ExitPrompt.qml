@@ -23,7 +23,7 @@ FocusScope {
         Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTr("Exit Noonix TV?")
+            text: qsTr("Exit Thalia?")
             color: Theme.fg
             font { family: Theme.display; pixelSize: 64 * ep.u; weight: Font.Bold }
         }

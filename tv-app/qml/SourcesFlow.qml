@@ -51,7 +51,7 @@ Item {
             out.push({ label: qsTr("Add a folder"), symbol: "folder", mark: "plus", detail: qsTr("Movies and shows, named the usual way: Show/Season 1/Show S01E02.mkv, Movie (2010).mkv"), value: "+", act: "lib:add" })
             if (folders.length)
                 out.push({ label: qsTr("Look for new videos"), symbol: "sync", value: l.scanning ? "…" : qsTr("Scan"), act: "lib:scan",
-                           detail: (l.unmatchedNames || []).length ? qsTr("Not recognized: %1").arg(l.unmatchedNames.join(", ")) : qsTr("Runs by itself every time Noonix TV opens") })
+                           detail: (l.unmatchedNames || []).length ? qsTr("Not recognized: %1").arg(l.unmatchedNames.join(", ")) : qsTr("Runs by itself every time Thalia opens") })
         }
         // adding one: its own section, never between the library and its folders nor under a long list
         out.push({ header: true, label: qsTr("Addons and extensions") })
@@ -104,9 +104,9 @@ Item {
         // lg and samsung tvs stream torrents themselves; this computer can do it for them (more memory, a disk)
         if (t.allowed === true)
             out.push({ label: qsTr("Stream torrents to TVs"), symbol: "tv", checkable: true, checked: tvs.on === true, act: "tvserver",
-                       detail: !tvs.on ? qsTr("Noonix TV on an LG or Samsung TV plays torrent sources through this device. Each TV asks here first")
+                       detail: !tvs.on ? qsTr("Thalia on an LG or Samsung TV plays torrent sources through this device. Each TV asks here first")
                              : tvs.error ? qsTranslate("core", tvs.error)
-                             : qsTr("On the TV: Settings › Streaming server › %1, while Noonix TV is open here. Only on a home network you trust").arg(tvs.address || "") })
+                             : qsTr("On the TV: Settings › Streaming server › %1, while Thalia is open here. Only on a home network you trust").arg(tvs.address || "") })
         if (t.allowed === true && tvs.on === true && tvs.allowed > 0)
             out.push({ label: qsTr("Forget allowed TVs"), symbol: "xmark", value: String(tvs.allowed), act: "tvforget",
                        detail: qsTr("Each TV asks again before it can use this device") })

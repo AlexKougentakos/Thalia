@@ -180,7 +180,7 @@ FocusScope {
         Text {
             width: parent.width
             visible: sheet.mode === "import" && !!sheet.info && ((sheet.info.extensions || []).length + (sheet.info.addons || []).length) > 0
-            text: qsTr("Noonix TV doesn't check what an addon or extension offers. Only add ones you trust, for videos you have the right to watch.")
+            text: qsTr("Thalia doesn't check what an addon or extension offers. Only add ones you trust, for videos you have the right to watch.")
             wrapMode: Text.Wrap
             color: Theme.fg3
             font { family: Theme.text; pixelSize: 24 * sheet.u }

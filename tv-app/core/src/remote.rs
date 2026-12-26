@@ -30,7 +30,7 @@ const PAGE: &str = include_str!("phone_app/index.html");
 const SCRIPT: &str = include_str!("phone_app/app.js");
 const STYLE: &str = include_str!("phone_app/app.css");
 const ICON: &[u8] = include_bytes!("phone_app/icon.png");
-const MANIFEST: &str = r##"{"name":"TV Box","short_name":"TV Box","start_url":"/","display":"standalone","background_color":"#0b0b0f","theme_color":"#0b0b0f","icons":[{"src":"/icon.png","sizes":"512x512","type":"image/png"}]}"##;
+const MANIFEST: &str = r##"{"name":"Thalia","short_name":"Thalia","description":"TV Box","start_url":"/","display":"standalone","background_color":"#0b0b0f","theme_color":"#0b0b0f","icons":[{"src":"/icon.png","sizes":"512x512","type":"image/png"}]}"##;
 
 struct Code {
     code: String,

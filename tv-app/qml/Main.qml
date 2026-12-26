@@ -15,7 +15,7 @@ Window {
     // this one (hdr): then see-through while video is up
     color: Qt.platform.os === "windows" && !(Video.native && videoUp) ? "black" : "transparent"
     onVideoUpChanged: Video.showNative(videoUp)
-    title: "Noonix TV"
+    title: "Thalia"
 
     // dev: NOONIX_DEBUG=1 logs where the focus goes
     onActiveFocusItemChanged: if (Desktop.debug) console.log("focus:", activeFocusItem, "active:", active)
@@ -812,7 +812,7 @@ Window {
         if (what === "sync") { openTiming(); return }
         if (what === "good") {
             Api.call("match.rate", { verdict: "good" }, function (ok) {
-                toast.show(ok ? qsTr("Saved · Noonix TV picks these again") : qsTr("Couldn't save that"))
+                toast.show(ok ? qsTr("Saved · Thalia picks these again") : qsTr("Couldn't save that"))
             })
             return
         }
@@ -854,7 +854,7 @@ Window {
         var why = String(raw || "").toLowerCase()
         var o
         if (kind === "offline")
-            o = { title: qsTr("You're offline"), detail: qsTr("Noonix TV can't reach the internet right now. Check the connection, then try again."),
+            o = { title: qsTr("You're offline"), detail: qsTr("Thalia can't reach the internet right now. Check the connection, then try again."),
                   ok: qsTr("Try again"), cancel: qsTr("Close"), yes: function () { if (t) win.startPlay(t, null, win.playFrom) } }
         else if (kind === "nosources")
             o = { title: qsTr("No sources found"), detail: qsTr("None of your sources has this one right now. New releases often show up a little later."),

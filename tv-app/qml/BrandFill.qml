@@ -1,7 +1,7 @@
 import QtQuick
 
-// a progress bar's fill: white at rest, the logo's pink (its plate's gradient) while it's live (held,
-// pointed at, focused). the pink fades in over the white, so nothing dips on the way
+// a progress bar's fill: white at rest, the spotlight's gold while it's live (held,
+// pointed at, focused). the gold fades in over the white, so nothing dips on the way
 Rectangle {
     id: f
     property bool live: false

@@ -77,10 +77,10 @@ QtObject {
     // the info lines under a title: fg2 solid (a see-through grey dimmed to nothing over a light backdrop)
     readonly property color meta: "#adadb0"
     readonly property color accent: "#A56BFF"          // the mpv skin's purple
-    // the logo's plate (kitty/plate.svg), dark to light: a live progress bar's fill (BrandFill)
-    readonly property color brandA: "#B8246E"
-    readonly property color brandB: "#F0559F"
-    readonly property color brandC: "#FF9BCF"
+    // the spotlight's gold, dark to light: a live progress bar's fill (BrandFill)
+    readonly property color brandA: "#D98A12"
+    readonly property color brandB: "#FFC03D"
+    readonly property color brandC: "#FFE9A8"
     readonly property color focusFg: "#1C1C1E"
     readonly property color cached: "#FFD60A"
     readonly property color danger: "#FF6F7D"
