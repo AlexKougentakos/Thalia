@@ -108,7 +108,8 @@ RULES
    as an example, don't run it as it is.
 
 10. FINISH WITH ME
-   Tell me the address to open on my phone. I do the setup on the TV with the phone as remote, and
+   Tell me the address to open on my phone, and that Android users can install Thalia.apk from the
+   repo's latest release instead. I do the setup on the TV with the phone as remote, and
    need my own free TMDB key for it. The sound starts muted: I turn it on in the phone's remote.
    End with what you checked, what you couldn't check and what you changed.
 ```
@@ -153,7 +154,7 @@ Nothing is built in: you bring your own Real-Debrid account, and any Stremio add
 
 ## Install it yourself
 
-There's no ready-made download: the image is built for your home, with your Wi-Fi and your key inside. Expect to use a terminal.
+The TV system has no ready-made download, because it's built for your home, with your Wi-Fi and your key inside. Expect to use a terminal. The Android app is ready to install from [Releases](https://github.com/AlexKougentakos/Thalia/releases/latest).
 
 **You need**
 
@@ -205,7 +206,7 @@ bash system/build/4-card.sh out  # makes out/thalia.img.gz
 
 **4. Start from it.** Put it in the PC, connect the TV, and choose it in the boot menu (often F12, F11 or Esc right after switching on). The PC's own system stays as it was: take the card out and it starts like before.
 
-**5. Connect your phone.** Scan the code on the TV, or type the address below it, and enter the code the TV shows. It works in the browser. Follow the setup on the TV with the phone as the remote, and add your TMDB key there. The sound starts muted, so turn it on in the remote.
+**5. Connect your phone.** Scan the code on the TV, or type the address below it, and enter the code the TV shows. It works in the browser of any phone. On Android you can install the app instead (`Thalia.apk` from [Releases](https://github.com/AlexKougentakos/Thalia/releases/latest)): it finds the box by itself on your home Wi-Fi. Follow the setup on the TV with the phone as the remote, and add your TMDB key there. The sound starts muted, so turn it on in the remote.
 
 **6. For later.** Put the address from the TV after `BOX=` in `private/box.env`, so the commands under [Everyday work](#everyday-work) can find the box. They also build the Android app, if you have Windows and Android Studio. On a box that runs only from the card, **Update TV** ends by saying the backup card isn't updated. That's normal: there is no backup then.
 
@@ -243,7 +244,7 @@ Run from Git Bash on Windows, with WSL (Ubuntu) installed.
 | Build the TV app only | `bash tools/deploy.sh build` |
 | Build it and put it on the box | `bash tools/deploy.sh`, then `bash tools/tv.sh 'systemctl restart tvbox'` |
 | Run the tests | `wsl -d Ubuntu -u root -- bash tools/test-core.sh` (not while building) |
-| Build the Android app | `bash phone-app/android/build.sh` |
+| Build the Android app | `bash phone-app/android/build.sh` (add `public` for one to share, without your box's address) |
 | Copy everything to the backup card | `bash tools/tv.sh tvbox-synccard` |
 | Screenshot of the TV | `bash tools/tvshot.sh tv.png` |
 

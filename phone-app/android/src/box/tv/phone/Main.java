@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -26,6 +27,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.net.HttpURLConnection;
+import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.URL;
 
@@ -126,7 +128,10 @@ public class Main extends Activity {
     private void check(final String h, final int n) {
         new Thread(() -> {
             try {
-                String ip = InetAddress.getByName(h).getHostAddress();
+                String v4 = null;   // the box may answer with an IPv6 address first: its page is on the IPv4 one
+                for (InetAddress a : InetAddress.getAllByName(h)) if (v4 == null && a instanceof Inet4Address) v4 = a.getHostAddress();
+                if (v4 == null) return;
+                final String ip = v4;
                 HttpURLConnection c = (HttpURLConnection) new URL("http://" + ip + "/manifest.webmanifest").openConnection();
                 c.setConnectTimeout(3000);
                 c.setReadTimeout(3000);
@@ -168,7 +173,10 @@ public class Main extends Activity {
                 try {
                     nsd.resolveService(i, new NsdManager.ResolveListener() {
                         public void onResolveFailed(NsdServiceInfo x, int e) { }
-                        public void onServiceResolved(NsdServiceInfo x) { if (x.getHost() != null) check(x.getHost().getHostAddress(), n); }
+                        public void onServiceResolved(NsdServiceInfo x) {
+                            if (Build.VERSION.SDK_INT >= 34) for (InetAddress a : x.getHostAddresses()) check(a.getHostAddress(), n);
+                            else if (x.getHost() != null) check(x.getHost().getHostAddress(), n);
+                        }
                     });
                 } catch (IllegalArgumentException ignored) { }
             }
