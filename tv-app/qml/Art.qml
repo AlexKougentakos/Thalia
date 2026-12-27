@@ -14,7 +14,8 @@ Item {
     // before this, and a card skips laying out a title nobody sees
     property bool slow: false
     onSourceChanged: slow = false   // a reused card starts over
-    Timer { interval: 120; running: !art.ready && !art.slow; onTriggered: art.slow = true }
+    // (asleep there's nothing to stand in for: every hidden card laying out its title at once froze the page)
+    Timer { interval: 120; running: !art.ready && !art.slow && !art.asleep; onTriggered: art.slow = true }
     Rectangle {
         anchors.fill: parent
         anchors.margins: art.inset
@@ -24,7 +25,7 @@ Item {
     }
     Loader {
         anchors.fill: parent
-        active: art.slow && !art.ready && art.placeholder !== ""
+        active: art.slow && !art.ready && !art.asleep && art.placeholder !== ""
         sourceComponent: Text {
             anchors.fill: parent
             anchors.margins: 16 * Theme.u
@@ -44,7 +45,7 @@ Item {
     property int hiddenAt: -1
     onVisibleChanged: hiddenAt = visible ? -1 : Theme.nap
     Component.onCompleted: if (!visible) hiddenAt = Theme.nap
-    readonly property bool asleep: hiddenAt >= 0 && Theme.nap - hiddenAt >= (Theme.lowMemory ? 1 : 4)
+    readonly property bool asleep: hiddenAt >= 0 && Theme.nap - hiddenAt >= (Theme.dropPages ? 1 : Theme.smallChip ? 40 : 4)
     Image {
         id: img
         source: art.asleep ? "" : art.source

@@ -102,6 +102,7 @@ Window {
     }
     Timer { id: openedCheck; interval: 15000; onTriggered: if (!win.playing) Api.call("quality.opened", {}) }
     Component.onCompleted: {
+        Desktop.setAwake(true)
         railCheck()
         Theme.u = u
         Theme.gw = width / u
@@ -196,11 +197,29 @@ Window {
         property real mode: Video.colour.transfer === "pq" ? 1 : Video.colour.transfer === "hlg" ? 2 : 0
         fragmentShader: "qrc:/shaders/vidtone.frag.qsb"
     }
+    // a small chip (low memory mode) can't draw the page twice for every frame: what the glass frosts follows
+    // every 4th one, nobody sees that through the blur, and once more when everything has stopped. its three
+    // steps take a frame each: together they made that one frame late. (the bar gone: hardly anything glass is up)
+    readonly property bool glassPaced: Theme.smallChip && !videoUp
+    property int glassAge: 0
+    property int glassOwn: 0        // frames the last refresh asked for itself
+    function glassRefresh() { bdTex.scheduleUpdate(); blurHTex.scheduleUpdate(); frostV.scheduleUpdate() }
+    onGlassPacedChanged: if (glassPaced) glassRefresh()
+    onFrameSwapped: {
+        if (!glassPaced) return
+        if (glassOwn > 0) { glassOwn--; return }
+        var step = ++glassAge % (nav.visible ? 4 : 12)
+        if (step === 0) bdTex.scheduleUpdate()
+        else if (step === 1) blurHTex.scheduleUpdate()
+        else if (step === 2) frostV.scheduleUpdate()
+        glassLast.restart()
+    }
+    Timer { id: glassLast; interval: 90; onTriggered: { win.glassOwn = 1; win.glassRefresh() } }
     ShaderEffectSource {
         id: bdTex
         sourceItem: win.videoUp ? vtone : scene
         hideSource: false
-        live: win.backdropLive
+        live: win.backdropLive && !win.glassPaced
         mipmap: true
         smooth: true
         // the frost blurs it anyway: a ~1000 px copy keeps animations cheap at 4k
@@ -215,7 +234,7 @@ Window {
         property real sigma: 2.8
         fragmentShader: "qrc:/shaders/blur.frag.qsb"
     }
-    ShaderEffectSource { id: blurHTex; sourceItem: blurH; hideSource: true; live: win.backdropLive; smooth: true; textureSize: Theme.frostSize; visible: false }
+    ShaderEffectSource { id: blurHTex; sourceItem: blurH; hideSource: true; live: win.backdropLive && !win.glassPaced; smooth: true; textureSize: Theme.frostSize; visible: false }
     ShaderEffect {
         id: blurV
         width: 240; height: 135; visible: false
@@ -224,7 +243,7 @@ Window {
         property real sigma: 2.8
         fragmentShader: "qrc:/shaders/blur.frag.qsb"
     }
-    ShaderEffectSource { id: frostV; sourceItem: blurV; hideSource: true; live: win.backdropLive; smooth: true; textureSize: Theme.frostSize; visible: false }
+    ShaderEffectSource { id: frostV; sourceItem: blurV; hideSource: true; live: win.backdropLive && !win.glassPaced; smooth: true; textureSize: Theme.frostSize; visible: false }
     // while setup is up, the glass over it refracts its zoomed copy of the app; the app's own glass
     // (the bar) still refracts the app, or it would show a piece of the zoomed copy
     GlassSource { id: setupGlass; sourceItem: setupView.backdropItem; live: setupView.visible }
@@ -267,7 +286,7 @@ Window {
                 anchors.fill: parent
                 active: true
                 visible: win.page === "home" && !win.detailStack.length
-                focus: visible && !nav.activeFocus
+                focus: visible && !nav.activeFocus && !win.sheetUp
                 sourceComponent: Home {
                     focus: true
                     page: "home"
@@ -281,10 +300,12 @@ Window {
             Loader {
                 id: moviesL
                 anchors.fill: parent
-                active: win.page === "movies" || (!Theme.lowMemory && (item !== null || win.warmed >= 1))
+                active: win.page === "movies" || (!Theme.dropPages && (item !== null || win.warmed >= 1))
                 asynchronous: win.page !== "movies"
-                visible: win.page === "movies" && !win.detailStack.length
-                focus: visible && !nav.activeFocus
+                readonly property bool up: win.page === "movies" && !win.detailStack.length
+                visible: up || win.priming === "movies"
+                z: up ? 0 : -1
+                focus: up && !nav.activeFocus && !win.sheetUp
                 sourceComponent: Home {
                     focus: true
                     page: "movies"
@@ -298,10 +319,12 @@ Window {
             Loader {
                 id: showsL
                 anchors.fill: parent
-                active: win.page === "shows" || (!Theme.lowMemory && (item !== null || win.warmed >= 2))
+                active: win.page === "shows" || (!Theme.dropPages && (item !== null || win.warmed >= 2))
                 asynchronous: win.page !== "shows"
-                visible: win.page === "shows" && !win.detailStack.length
-                focus: visible && !nav.activeFocus
+                readonly property bool up: win.page === "shows" && !win.detailStack.length
+                visible: up || win.priming === "shows"
+                z: up ? 0 : -1
+                focus: up && !nav.activeFocus && !win.sheetUp
                 sourceComponent: Home {
                     focus: true
                     page: "shows"
@@ -315,10 +338,10 @@ Window {
             Loader {
                 id: searchL
                 anchors.fill: parent
-                active: win.page === "search" || (!Theme.lowMemory && (item !== null || win.warmed >= 4))
-                asynchronous: win.page !== "search"
+                active: win.page === "search" || (!Theme.dropPages && (item !== null || win.warmed >= 4))
+                asynchronous: Theme.smallChip || win.page !== "search"
                 visible: win.page === "search" && !win.detailStack.length
-                focus: visible && !nav.activeFocus
+                focus: visible && !nav.activeFocus && !win.sheetUp
                 sourceComponent: Search {
                     focus: true
                     onOpen: function (it) { win.openItem(it) }
@@ -329,19 +352,23 @@ Window {
             Loader {
                 id: settingsL
                 anchors.fill: parent
-                active: win.page === "settings" || (!Theme.lowMemory && (item !== null || win.warmed >= 5))
-                asynchronous: win.page !== "settings"
-                visible: win.page === "settings" && !win.detailStack.length
-                focus: visible && !nav.activeFocus
+                active: win.page === "settings" || (!Theme.dropPages && (item !== null || win.warmed >= 5))
+                asynchronous: Theme.smallChip || win.page !== "settings"
+                readonly property bool up: win.page === "settings" && !win.detailStack.length
+                visible: up || win.priming === "settings"
+                z: up ? 0 : -1
+                focus: up && !nav.activeFocus && !win.sheetUp
                 sourceComponent: Settings { focus: true; onUpFromTop: nav.forceActiveFocus() }
             }
             Loader {
                 id: libraryL
                 anchors.fill: parent
-                active: win.page === "library" || (!Theme.lowMemory && (item !== null || win.warmed >= 3))
-                asynchronous: win.page !== "library"
-                visible: win.page === "library" && !win.detailStack.length
-                focus: visible && !nav.activeFocus
+                active: win.page === "library" || (!Theme.dropPages && (item !== null || win.warmed >= 3))
+                asynchronous: Theme.smallChip || win.page !== "library"
+                readonly property bool up: win.page === "library" && !win.detailStack.length
+                visible: up || win.priming === "library"
+                z: up ? 0 : -1
+                focus: up && !nav.activeFocus && !win.sheetUp
                 sourceComponent: Library {
                     focus: true
                     profileId: win.profile ? win.profile.id : 0
@@ -360,9 +387,10 @@ Window {
                 active: shown || item !== null || win.warmed >= 6
                 asynchronous: !shown
                 focus: shown
-                visible: opacity > 0
-                opacity: shown ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 220 } }
+                visible: shown || win.titleT > 0
+                opacity: win.titleShared ? 1 : win.titleT
+                // going, it's a picture of itself: two whole pages drawn for every frame of the fade was too much
+                layer.enabled: Theme.smallChip && !shown && visible && !win.titleShared
                 sourceComponent: Details {
                     focus: true
                     item: detailsL.shownItem
@@ -448,13 +476,17 @@ Window {
     function focusPage() { var l = currentPage(); if (l) l.forceActiveFocus() }
     onPageChanged: {
         if (!nav.activeFocus) focusPage()
-        if (Theme.lowMemory) trimLater.restart()
+        if (Theme.dropPages) trimLater.restart()
     }
     // low memory: the page just left is gone, its memory back to the system once it's torn down
     Timer { id: trimLater; interval: 2500; onTriggered: Player.trimMemory() }
     Binding { target: Player; property: "lowMemory"; value: Theme.lowMemory }
 
+    // a sheet over the pages: the bar letting go of the keys for it isn't a page's turn to take them
+    readonly property bool sheetUp: whatsNew.up || trailerQr.up || confirmClear.up
+
     function back() {
+        if (whatsNew.up) { whatsNew.close(); return }
         if (sources.visible) { sources.close(); return }
         if (menuPopup.visible) { menuPopup.visible = false; focusPage(); return }
         if (profileAdd.visible) { profileAdd.visible = false; profileReturn.forceActiveFocus(); return }
@@ -474,11 +506,32 @@ Window {
         exitPrompt.open()
     }
 
+    // a title opening from (or closing onto) a page that shows the same picture behind its rows: the picture
+    // stays where it is, only its shading and what's on it change. a small chip couldn't draw two full
+    // pages through each other in time, and nothing goes dark in between
+    property real titleT: detailStack.length ? 1 : 0
+    Behavior on titleT { NumberAnimation { duration: 220 } }
+    property bool titleShared: false
+    property string titlePic: ""
+    function shareTitle(it) {
+        var h = Theme.smallChip && currentHome(), pic = h ? h.stillPicture() : ""
+        if (it) {       // opening: it's the title the page shows
+            titlePic = pic && h.stillShows(it) ? pic : ""
+            titleShared = titlePic !== ""
+        } else {
+            titleShared = pic !== "" && !!detailsL.item && detailsL.item.picture === pic
+        }
+    }
+    function currentHome() { var l = { home: homeL, movies: moviesL, shows: showsL }[page]; return l ? l.item : null }
+
     property int detailDepth: 0
     // where each title below the shown one had the focus (the page is one, reused)
     property var detailMarks: []
     onDetailStackChanged: {
         var n = detailStack.length, d = detailsL.item
+        if (n === 1 && detailDepth === 0) shareTitle(detailStack[0])
+        else if (n) { titleShared = false; titlePic = "" }
+        else if (detailDepth) shareTitle(null)
         if (n) {
             if (detailDepth === 0) {
                 // the same title again still loads afresh
@@ -694,8 +747,54 @@ Window {
         }
     }
 
+    // ---- full speed while someone's here, resting after 10 minutes without a key or the phone. a film
+    // that's running keeps it awake, a paused one doesn't
+    property bool resting: false
+    readonly property bool filmRuns: playing && !Player.paused
+    function used() { resting = false; restTimer.restart(); calm = false; calmTimer.restart() }
+    // nobody pressed anything for a moment: time for what would stutter in the middle of an animation
+    property bool calm: true
+    Timer { id: calmTimer; interval: 600; onTriggered: win.calm = true }
+
+    // new rows' cards (MediaRow.feed), one a frame: those on screen first, the rest only while it's calm
+    property var feedRows: []
+    function feedLater(r) { if (feedRows.indexOf(r) < 0) feedRows = feedRows.concat([r]) }
+    function inSight(r) { if (!r.visible) return false; var y = r.mapToItem(null, 0, 0).y; return y < height && y + r.height > 0 }
+    function feedDrop(r) { if (feedRows.length) feedRows = feedRows.filter(function (x) { return x && x !== r }) }
+    Timer {
+        interval: 16
+        repeat: true
+        running: win.feedRows.length > 0
+        onTriggered: {
+            var r = win.feedRows.filter(function (x) { return win.inSight(x) })[0] || (win.calm || splash.visible ? win.feedRows[0] : null)
+            if (!r) return
+            if (r.feeding) r.feed(splash.visible ? 3 : 1)
+            if (!r.feeding) win.feedDrop(r)
+        }
+    }
+    // every page built ahead is drawn once, under the one that shows: its first visit is as smooth as the rest
+    readonly property var primeOrder: ["movies", "shows", "library", "settings"]
+    property int primed: 0
+    property string priming: ""
+    Timer {
+        interval: win.priming !== "" ? 120 : 900
+        repeat: true
+        running: Theme.smallChip && !Theme.dropPages && win.warmed >= 6 && win.primed < win.primeOrder.length && win.calm
+                 && !win.feedRows.length && !win.playing && win.page === "home"
+        onRunningChanged: if (!running) win.priming = ""
+        onTriggered: {
+            if (win.priming !== "") { win.priming = ""; win.primed++ }
+            else win.priming = win.primeOrder[win.primed]
+        }
+    }
+    onFilmRunsChanged: used()
+    onRestingChanged: Desktop.setAwake(!resting)
+    Timer { id: restTimer; interval: 600000; running: true; onTriggered: if (win.filmRuns) restart(); else win.resting = true }
+    Connections { target: Input; function onUsed() { win.used() } }
+
     // ---- the phone app (core/src/remote.rs)
     property bool phoneOn: false
+    onPhoneOnChanged: used()
     PhoneCard { id: phoneCard; anchors.fill: parent; z: 40; room: !win.playing && !splash.visible }
     Timer { interval: 1000; repeat: true; running: win.phoneOn; triggeredOnStart: true; onTriggered: win.phoneState() }
     Timer { id: phoneSoon; interval: 120; onTriggered: win.phoneState() }
@@ -731,6 +830,7 @@ Window {
         Api.call("settings.setApp", { key: "tv_sound", value: on })
     }
     function phoneDo(d) {
+        used()
         var a = d.act
         if (a === "key") Remote.Key(String(d.button || ""))
         else if (a === "type") {
@@ -1941,9 +2041,9 @@ Window {
     // the other pages build one by one while home sits idle, so a first visit doesn't stall
     property int warmed: 0
     Timer {
-        interval: 1500
+        interval: Theme.smallChip ? 350 : 1500
         repeat: true
-        running: win.warmed < 6 && win.homeReady && !!win.profile && !win.playing && !splash.visible && !Theme.lowMemory
+        running: win.warmed < 6 && win.homeReady && !!win.profile && !win.playing && !splash.visible && !Theme.dropPages && calm && !feedRows.length
         onTriggered: win.warmed++
     }
     // every face the ui draws with, opened while home sits idle: a first use (details, settings)

@@ -153,21 +153,36 @@ FocusScope {
             if (!page.isMovie) page.loadSeason(page.seasonNo)
         })
     }
+    // a small chip: what comes in while the page still fades in waits for the end of it, one thing at a time
+    property double openedAt: 0
+    property var held: []
+    function settled(f) {
+        if (!Theme.smallChip || (Date.now() - openedAt > 260 && !held.length)) { f(); return }
+        held = held.concat([f])
+        if (!heldNext.running) { heldNext.interval = Math.max(20, openedAt + 260 - Date.now()); heldNext.start() }
+    }
+    // the row under the page's edge comes once the page itself stands
+    property bool moreReady: true
+    Timer { id: moreLater; interval: 350; onTriggered: page.moreReady = true }
+    Timer { id: heldNext; onTriggered: { var f = page.held[0]; page.held = page.held.slice(1); if (f) f(); if (page.held.length) { interval = 50; start() } } }
     function reload() {
         var request = ++revision
-        details = null; season = null; libraryBusy = false
+        details = null; season = null; libraryBusy = false; moreLater.stop()
+        openedAt = Date.now(); held = []
         loadLibrary()
         if (!tmdbId) return
-        Api.call("tmdb.details", { kind: isMovie ? "movie" : "show", id: tmdbId }, function (ok, d) {
+        Api.call("tmdb.details", { kind: isMovie ? "movie" : "show", id: tmdbId }, function (ok, d) { page.settled(function () {
             if (!ok || request !== page.revision) return
             var back = page.comeBack
             if (back) { more.keepKey = back.key; more.keepIndex = back.index }
+            page.moreReady = !Theme.smallChip || !!back
             page.details = d
+            if (!moreReady) moreLater.restart()
             if (!page.isMovie)
                 page.loadSeason(back && (back.zone === "episodes" || back.zone === "seasons") ? back.season : page.playTarget().season)
             // the rows that don't wait for a season
             if (back && (page.isMovie || back.zone === "more" || back.zone === "actions")) page.landBack()
-        })
+        }) })
     }
     function loadSeason(n) {
         seasonNo = n
@@ -175,7 +190,7 @@ FocusScope {
         // another season: the row fades out and comes back at its start, no cards sliding across
         var swap = page.season && page.season.number !== n
         if (swap) { epIn.stop(); epOut.restart() }
-        Api.call("tmdb.season", { show: tmdbId, season: n }, function (ok, d) {
+        Api.call("tmdb.season", { show: tmdbId, season: n }, function (ok, d) { page.settled(function () {
             if (!ok || request !== page.revision || n !== page.seasonNo) return
             if (swap) { epOut.stop(); episodes.opacity = 0 }
             page.season = d
@@ -205,7 +220,7 @@ FocusScope {
                 episodes.contentX = Math.min(end, episodes.originX - episodes.leftMargin + Math.max(0, episodes.currentIndex - (episodes.snaps ? 0 : 1)) * step)
                 epIn.restart()
             })
-        })
+        }) })
     }
     NumberAnimation { id: epOut; target: episodes; property: "opacity"; to: 0; duration: 120; easing.type: Easing.InQuad }
     NumberAnimation { id: epIn; target: episodes; property: "opacity"; to: 1; duration: 220; easing.type: Easing.OutCubic }
@@ -274,37 +289,49 @@ FocusScope {
         id: art
         anchors.fill: parent
         Image {
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
+            id: artPic
+            visible: false
             asynchronous: true
-            sourceSize.width: Math.round(width * Theme.dpr * Theme.backdropScale)
-            source: page.details && page.details.backdrop ? page.details.backdrop : (page.item ? page.item.backdrop || "" : "")
-            opacity: status === Image.Ready ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 400 } }
+            sourceSize.width: Math.round(art.width * Theme.dpr * Theme.backdropScale)
+            source: page.details && page.details.backdrop ? page.details.backdrop : win.titlePic || (page.item ? page.item.backdrop || "" : "")
+            property real on: status === Image.Ready ? 1 : 0
+            // the picture that was already there stays
+            Behavior on on { enabled: !win.titleShared || win.titleT === 1; NumberAnimation { duration: 400 } }
         }
-        Rectangle {
+        // the picture and its shading in one pass (Hero)
+        ShaderEffect {
             anchors.fill: parent
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.9) }
-                GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.6) }
-                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.32) }
-            }
-        }
-        Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: parent.height * 0.55
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0) }
-                GradientStop { position: 0.6; color: Qt.rgba(0.07, 0.059, 0.129, 0.9) }
-                GradientStop { position: 1.0; color: Theme.deep }
-            }
+            // closing onto the same picture: the page's own takes over
+            visible: !page.leaving
+            blending: false
+            property var pic0: artPic
+            property var pic1: artPic
+            property real on0: artPic.on
+            property real on1: 0
+            readonly property real boxAr: width / Math.max(1, height)
+            readonly property real ar: artPic.implicitHeight > 0 ? artPic.implicitWidth / artPic.implicitHeight : boxAr
+            property real sx0: Math.min(1, boxAr / ar)
+            property real sy0: Math.min(1, ar / boxAr)
+            property real sx1: sx0
+            property real sy1: sy0
+            property color deep: Theme.deep
+            property vector4d side: Theme.heroSide(page.inT)
+            property vector4d foot: Theme.heroFoot(page.inT)
+            property real footTo: 0.9 + 0.05 * page.inT
+            vertexShader: "qrc:/shaders/hero.vert.qsb"
+            fragmentShader: "qrc:/shaders/hero.frag.qsb"
         }
     }
-    GlassSource { id: artGlass; sourceItem: art; live: page.visible }
+    GlassSource { id: artGlass; sourceItem: art; live: page.visible && !page.leaving }
+    // the picture shared with the page under this one (Main.titleShared): only what's on it comes and goes
+    readonly property real inT: win.titleShared ? win.titleT : 1
+    readonly property bool leaving: win.titleShared && !win.detailStack.length
+    readonly property string picture: artPic.on === 1 ? String(artPic.source) : ""
+    Item { id: front; anchors.fill: parent; opacity: page.inT }
 
     Flickable {
         id: scroller
+        parent: front
         anchors.fill: parent
         contentHeight: body.height
         // a finger drags the page (the rows in it still swipe sideways); keys and the wheel move it themselves
@@ -794,7 +821,7 @@ FocusScope {
                 onMovementEnded: if (snaps && !snapAnim.running) settle()
                 readonly property var eps: page.season ? page.season.episodes || [] : []
                 model: eps.length
-                cacheBuffer: (Theme.lowMemory ? 500 : 1200) * page.u
+                cacheBuffer: (Theme.dropPages ? 500 : 1200) * page.u
                 keyNavigationEnabled: true
                 // the focus rests on the second card, so the one before stays in view
                 highlightRangeMode: Input.pointing ? ListView.NoHighlightRange : ListView.ApplyRange
@@ -803,41 +830,53 @@ FocusScope {
                 highlightMoveDuration: 380
                 highlightMoveVelocity: -1
                 onActiveFocusChanged: if (activeFocus && !Input.pointing) scroller.contentY = 0
+                // a small chip builds the cards between frames: they come in one after the other
+                property int built: 0
+                onEpsChanged: built = 0
                 // the season still coming (first open): its cards' places, the same size
                 Row {
                     // on the view itself (an empty list's content isn't moved by its margin)
                     parent: episodes
                     x: episodes.leftMargin
-                    visible: episodes.count === 0
+                    visible: episodes.count === 0 || (Theme.smallChip && episodes.built === 0)
                     spacing: episodes.spacing
                     Repeater {
                         model: Math.ceil(episodes.width / (page.cardW + episodes.spacing))
                         Skeleton { style: "wide"; cardW: page.cardW }
                     }
                 }
-                delegate: Item {
+                delegate: Loader {
+                    id: cell
                     required property int index
                     readonly property var modelData: episodes.eps[index] || ({})
+                    readonly property bool current: ListView.isCurrentItem
                     width: page.cardW
                     height: episodes.height
-                    Card {
-                        id: epCard
-                        style: "episode"
-                        wideW: page.cardW
-                        media: Object.assign({ kind: "episode" }, modelData, {
-                            label: modelData.episode + ".  " + (modelData.episodeTitle || qsTr("Episode %1").arg(modelData.episode)),
-                            sublabel: [modelData.runtime ? Theme.runtime(modelData.runtime) : "", modelData.airDate ? Qt.formatDate(new Date(modelData.airDate), "d MMM yyyy") : ""].filter(function (x) { return x }).join("  ·  ")
-                        })
-                        focused: parent.ListView.isCurrentItem && episodes.activeFocus
-                        outlined: episodes.snaps && episodes.resting && parent.ListView.isCurrentItem
-                    }
-                    Rectangle {
-                        visible: modelData.watched === true
-                        anchors { right: parent.right; top: parent.top; margins: 14 * page.u }
-                        width: 40 * page.u; height: width; radius: width / 2
-                        color: Qt.rgba(0, 0, 0, 0.55)
-                        scale: epCard.lifted ? 1.1 : 1
-                        Symbol { anchors.centerIn: parent; width: 26 * page.u; height: width; name: "check"; weight: 2.6; color: "white" }
+                    asynchronous: Theme.smallChip
+                    opacity: status === Loader.Ready ? 1 : 0
+                    Behavior on opacity { enabled: Theme.smallChip; NumberAnimation { duration: 160 } }
+                    onLoaded: ++episodes.built
+                    sourceComponent: Item {
+                        readonly property var modelData: cell.modelData
+                        Card {
+                            id: epCard
+                            style: "episode"
+                            wideW: page.cardW
+                            media: Object.assign({ kind: "episode" }, modelData, {
+                                label: modelData.episode + ".  " + (modelData.episodeTitle || qsTr("Episode %1").arg(modelData.episode)),
+                                sublabel: [modelData.runtime ? Theme.runtime(modelData.runtime) : "", modelData.airDate ? Qt.formatDate(new Date(modelData.airDate), "d MMM yyyy") : ""].filter(function (x) { return x }).join("  ·  ")
+                            })
+                            focused: cell.current && episodes.activeFocus
+                            outlined: episodes.snaps && episodes.resting && cell.current
+                        }
+                        Rectangle {
+                            visible: modelData.watched === true
+                            anchors { right: parent.right; top: parent.top; margins: 14 * page.u }
+                            width: 40 * page.u; height: width; radius: width / 2
+                            color: Qt.rgba(0, 0, 0, 0.55)
+                            scale: epCard.lifted ? 1.1 : 1
+                            Symbol { anchors.centerIn: parent; width: 26 * page.u; height: width; name: "check"; weight: 2.6; color: "white" }
+                        }
                     }
                 }
                 Keys.onReturnPressed: {
@@ -923,7 +962,7 @@ FocusScope {
                 optionsEnabled: true
                 menuItem: page.menuItem
                 onMenu: function (it, index, at) { page.menu(it, at) }
-                items: page.details ? page.details.more || [] : []
+                items: page.details && page.moreReady ? page.details.more || [] : []
                 visible: items.length > 0
                 onActiveFocusChanged: if (activeFocus && !Input.pointing) scroller.contentY = Math.max(0, y - page.height * 0.3)
                 onActivated: function (it) { page.open(it) }
@@ -950,6 +989,7 @@ FocusScope {
     // the way back: top left, wherever the page is scrolled (keys reach it going up from the buttons, like
     // the player's). scrolled, the page slides under a shade like under a toolbar
     Rectangle {
+        parent: front
         width: page.width
         // soft: lighter at the top and eased out over a longer way (no line where it ends)
         height: 240 * page.u
@@ -976,6 +1016,7 @@ FocusScope {
     function closeInfo() { infoPage.close() }
     RoundButton {
         id: backButton
+        parent: front
         // in line with play under it
         x: Theme.margin
         y: 40 * page.u

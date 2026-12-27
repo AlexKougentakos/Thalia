@@ -7,6 +7,8 @@ FocusScope {
     property string url: ""
     property string title: ""
     property string svg: ""
+    // from the call to the close (opacity comes in and goes out a little later): no page behind takes the keys
+    property bool up: false
     signal closed()
     visible: opacity > 0
     opacity: 0
@@ -14,11 +16,12 @@ FocusScope {
 
     function open(link, name) {
         url = link; title = name || link; svg = ""
+        up = true
         opacity = 1
         openBtn.forceActiveFocus()
         Api.call("qr", { text: link }, function (ok, d) { if (ok) sc.svg = d.svg })
     }
-    function close() { opacity = 0; closed() }
+    function close() { up = false; opacity = 0; closed() }
     Keys.onEscapePressed: close()
 
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.4 }

@@ -30,4 +30,6 @@ nice cmake --build build612 -j 12 -- -k 0
 DESTDIR=\$HOME/out cmake --install build612
 strip --strip-unneeded ~/out/usr/bin/*; ls -l ~/out/usr/bin"
 '
+# cage's add-on: the app's picture straight to the screen
+cp $SRC/../system/files/tvbox-direct.c $R/home/build/; chroot $R gcc -O2 -Wall -shared -fPIC -o /home/build/out/tvbox-direct.so /home/build/tvbox-direct.c
 echo BUILD_OK

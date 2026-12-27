@@ -6,6 +6,9 @@
 #include "remote.h"
 #include "videoglass.h"
 #include "videosurface.h"
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#include "frames.h"
+#endif
 #ifdef NOONIX_SCENE_VIDEO
 #include "videoview.h"
 #endif
@@ -254,6 +257,9 @@ int main(int argc, char *argv[])
 #endif
     auto *core = engine.singletonInstance<Core *>(QStringLiteral("Noonix.Core"), QStringLiteral("Core"));
     remote.setWindow(window);
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID) && !defined(NOONIX_WEBENGINE)
+    skipWindowSorting(window);
+#endif
 #ifdef Q_OS_ANDROID
     remote.setTitleBar(false);
 #else

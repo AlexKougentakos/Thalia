@@ -198,6 +198,8 @@ public:
     // dev (NOONIX_FPS): "mark <name> at <ms since the process started>" on stderr
     Q_INVOKABLE void mark(const QString &name) { devMark(name); }
     static void devMark(const QString &name);
+    // the tv box: full speed while someone is here (1), resting otherwise (0). NOONIX_POWER_FILE, unset = nothing
+    Q_INVOKABLE void setAwake(bool on);
     // the monotonic clock in ms (CLOCK_MONOTONIC on linux), what driver scripts line shots up with
     static qint64 monoMs();
 signals:

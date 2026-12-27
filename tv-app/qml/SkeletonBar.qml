@@ -8,6 +8,6 @@ Rectangle {
     property bool shown: false
     opacity: shown ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 160 } }
-    Timer { interval: 150; running: bar.visible && !bar.shown; onTriggered: bar.shown = true }
+    Timer { interval: Theme.smallChip ? 450 : 150; running: bar.visible && !bar.shown; onTriggered: bar.shown = true }
     onVisibleChanged: if (!visible) shown = false
 }

@@ -160,8 +160,9 @@ pub fn pattern(p: &str) -> Option<Regex> {
     r
 }
 
+/// what the patterns read: the file, its pack, and the codec however it was written
 fn release_text(s: &Stream) -> String {
-    format!("{}\n{}", s.filename.as_deref().unwrap_or(""), s.title)
+    format!("{}\n{}\n{}\n{}", s.filename.as_deref().unwrap_or(""), s.title, s.about, s.codec.as_deref().unwrap_or(""))
 }
 
 /// a torrent: the app has to fetch it from other people itself
@@ -239,7 +240,8 @@ fn words(t: &str) -> Vec<String> {
         .collect()
 }
 
-static EPISODE: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)\b(s\d{1,2}\s?e\d{1,4}|s\d{1,2}\b|\d{1,2}x\d{2,3}|season\s?\d|complete)").unwrap());
+/// where the episode starts: "S01E01", and the anime ways "Name - 01 - Title", "Name E01"
+static EPISODE: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)\b(s\d{1,2}\s?e\d{1,4}|s\d{1,2}\b|\d{1,2}x\d{2,3}|season\s?\d|complete|e(p|pisode)?\s?\d{2,4}(v\d)?\b)|\s-\s+(\d{2,3}|1[0-4]\d\d)(v\d)?(\s|$)").unwrap());
 static YEAR: Lazy<Regex> = Lazy::new(|| Regex::new(r"\b(19[2-9]\d|20[0-4]\d)\b").unwrap());
 static QUALITY: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)\b(2160p|1080p|720p|480p|4k|uhd|web-?dl|webrip|bluray|remux|hdtv)\b").unwrap());
 static SITE: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)^\s*(\[[^\]]*\]|www\.\S+\s*-?)\s*").unwrap());
@@ -312,23 +314,31 @@ pub fn tier(s: &Stream, prefs: &Prefs, langs: &[Vec<String>], subs: &[Vec<String
     let mut t = 0;
     // more than this pc or this connection may manage: at the bottom, still there
     if over_level(s, prefs, runtime_min) {
-        t += 64;
+        t += 256;
     }
     if s.cached == Some(false) {
-        t += 32;
+        t += 128;
     }
     // a torrent needs people sharing it: few for its resolution stutters
     if few_seeders(s) {
-        t += 16;
+        t += 64;
     }
     if is_dv_only(s) && !prefs.dv_only_ok && !prefs.display.dv {
-        t += 8;
+        t += 32;
     }
     // unknown languages are fine, "multi" is fine
     let lang_miss = !s.languages.is_empty()
         && !langs.is_empty()
         && !s.languages.iter().any(|l| l == "multi" || langs.iter().any(|set| set.contains(l)));
     if lang_miss {
+        t += 16;
+    }
+    // 1080p is what this tv shows: a softer copy (or one that doesn't say) only when there's nothing better
+    if s.resolution < 1080 {
+        t += 8;
+    }
+    // one that says it's the kind this pc plays best is sure to run; subtitles can still be looked up
+    if !prefs.preferred.is_empty() && !s.preferred {
         t += 4;
     }
     if !subs.is_empty() && !subs_hit(s, subs) {
@@ -338,7 +348,7 @@ pub fn tier(s: &Stream, prefs: &Prefs, langs: &[Vec<String>], subs: &[Vec<String
         t += 1;
     }
     let binge = memory.and_then(|m| m.binge_group.as_ref()).is_some_and(|b| s.binge_group.as_ref() == Some(b));
-    if binge && t & (64 | 32 | 16 | 8 | 4) == 0 {
+    if binge && t & (256 | 128 | 64 | 32 | 16) == 0 {
         t = -1;
     }
     t
@@ -439,7 +449,7 @@ pub fn rank(
             t
         } else if l.good_files.contains(&file) && s.cached != Some(false) {
             -3
-        } else if s.group.as_ref().is_some_and(|g| l.good_groups.contains(&g.to_lowercase())) && t & (64 | 32 | 16 | 8 | 4) == 0 {
+        } else if s.group.as_ref().is_some_and(|g| l.good_groups.contains(&g.to_lowercase())) && t & (256 | 128 | 64 | 32 | 16) == 0 {
             -2
         } else {
             t
@@ -519,6 +529,12 @@ mod tests {
         assert!(off_title(&named("Dune.1984.2160p.UHD.BluRay.mkv"), &dune));
         let greys = Wanted { titles: vec!["Grey's Anatomy".into()], year: Some(2005), ..Default::default() };
         assert!(!off_title(&named("Greys.Anatomy.S21E01.1080p.WEB.h264.mkv"), &greys));
+        // anime: the episode is only a number
+        let fma = Wanted { titles: vec!["Fullmetal Alchemist: Brotherhood".into()], year: Some(2009), ..Default::default() };
+        assert!(!off_title(&named("[Ryuuga] - Fullmetal Alchemist_ Brotherhood  - 01 - Fullmetal Alchemist [1080p].mkv"), &fma));
+        assert!(!off_title(&named("[DragsterPS] Fullmetal Alchemist - Brotherhood E01 [1080p] [Multi-Audio].mkv"), &fma));
+        assert!(!off_title(&named("[Okay-Raws] Fullmetal Alchemist Brotherhood - 01v2 (BD 1080p) [F84A642E].mkv"), &fma));
+        assert!(off_title(&named("Fullmetal Alchemist Brotherhood OVA - 01 - The Blind Alchemist 1080p.mkv"), &fma));
         // nothing to read: no verdict
         assert!(!off_title(&named("video.mkv"), &want));
     }
@@ -546,6 +562,20 @@ mod tests {
         fitted.ext_subs = (2, 3);
         let r = rank(answer(vec![plain, fitted, uhd]), &p, Some("en"), None, None, &Wanted::default());
         assert_eq!(groups(&r), ["UHD", "FIT", "PLN"]);
+    }
+
+    #[test]
+    fn full_hd_before_softer_copies() {
+        let p = Prefs { subtitles: vec!["en".into()], quality: "hd".into(), ..Prefs::default() };
+        let mut soft = st("Show.S01E01.720p.WEB-DL.x264.ESub-SFT", Some(true), 1.0);
+        soft.preferred = true;
+        let unsaid = st("Show.S01E01.ESub-UNS", Some(true), 1.0);
+        let full = st("Show.S01E01.1080p.BluRay-FUL", Some(true), 3.0);
+        let wait = st("Show.S01E01.1080p.WEB-DL.x264-WAI", Some(false), 2.0);
+        let mut ita = st("Show.S01E01.1080p.WEB-DL.x264-ITA", Some(true), 2.0);
+        ita.languages = vec!["it".into()];
+        let r = rank(answer(vec![soft, unsaid, wait, ita, full]), &p, Some("en"), None, Some(45.0), &Wanted::default());
+        assert_eq!(groups(&r), ["FUL", "SFT", "UNS", "ITA", "WAI"]);
     }
 
     #[test]
@@ -670,6 +700,37 @@ mod tests {
         assert!(pattern("/web[ .-]?dl/").unwrap().is_match("x.WEB-DL.y"));
         assert!(pattern("blu ray").unwrap().is_match("Blu.Ray"));
         assert!(!pattern("hc").unwrap().is_match("hchc"));
+    }
+
+    /// the kind that is sure to play goes before one with subtitles inside, but not before a sharper one
+    #[test]
+    fn preferred_before_subtitles() {
+        let p = Prefs { preferred: vec!["x264".into()], excluded: vec![r"/\b(hdr(10)?|dv)\b/".into()], ..Default::default() };
+        let r = rank(answer(vec![
+            st("Show.S01E01.1080p.HDR.ESub-HDR", Some(true), 1.5),
+            st("Show.S01E01.1080p.ESub-SUB", Some(true), 1.5),
+            st("Show.S01E01.720p.x264.ESub-SFT", Some(true), 1.0),
+            st("Show.S01E01.1080p.HDRip.x264-SUR", Some(true), 1.5),
+        ]), &p, Some("en"), None, Some(45.0), &Wanted::default());
+        assert_eq!(groups(&r), ["SUR", "SUB", "SFT"]);
+    }
+
+    /// a pack often says "HEVC 10bit" where its files don't
+    #[test]
+    fn patterns_read_the_pack() {
+        let s = |pack: &str, file: &str| {
+            crate::stremio::normalize("t", &serde_json::json!({ "name": "[RD+] Torrentio\n1080p", "url": "https://x.example/f",
+                "title": format!("{pack}\n{file}\n👤 38 💾 480 MB ⚙️ NyaaSi"), "behaviorHints": { "filename": file } })).unwrap()
+        };
+        let list = vec![
+            s("[Anime Time] Fullmetal Alchemist Brotherhood (Series + OVAs) [BD] [Dual Audio][1080p][HEVC 10bit x265][AC3 & AAC] [Batch]", "Fullmetal Alchemist Brotherhood - 001 - The Full Metal Alchemist.mkv"),
+            s("[AOmundson] Fullmetal Alchemist Complete Series (BD x264 1080p Hi10P FLAC)", "Fullmetal Alchemist Brotherhood - 01.mkv"),
+            s("[Ryuuga] - Fullmetal Alchemist: Brotherhood (2009) S01 - [1080p-AAC LC-x264]-[WEB-DL]", "[Ryuuga] - Fullmetal Alchemist_ Brotherhood  - 01 - Fullmetal Alchemist [1080p].mkv"),
+        ];
+        let p = Prefs { excluded: vec![r"/\b(hevc|[xh]\.?265|av1|vp9|2160p|4k|uhd|10.?bit|hi10p?|hdr(10)?|dv|dovi)\b/".into()], preferred: vec![r"/\b(x264|h\.?264|avc)\b/".into()], ..Default::default() };
+        let r = rank(list, &p, None, None, None, &Wanted::default());
+        assert_eq!(r.hidden, 2);
+        assert!(r.streams.len() == 1 && r.streams[0].title.starts_with("[Ryuuga]") && r.streams[0].preferred);
     }
 
     /// the cases the tv app's port (tv/src/data/release.ts) has to pass too

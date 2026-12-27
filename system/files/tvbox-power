@@ -1,0 +1,10 @@
+#!/bin/sh
+# Full speed while someone uses the TV, slower while it rests. The TV app writes 1 or 0 to the file; tvbox-power.path runs this.
+F=/run/tvbox/power; G=$(ls -d /sys/class/drm/card[0-9] | head -1); did=
+while read -r on < $F && [ "$on" != "$did" ]; do
+  if [ "$on" = 0 ]; then g=schedutil; m=$(cat $G/gt_RPn_freq_mhz); else g=performance; m=$(cat $G/gt_RP0_freq_mhz); fi
+  for c in /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_governor; do echo $g > $c; done; echo $m > $G/gt_min_freq_mhz
+  did=$on
+done
+[ -n "$did" ] && { [ "$did" = 0 ] && echo resting || echo "full speed"; }
+exit 0

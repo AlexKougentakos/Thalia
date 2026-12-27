@@ -14,7 +14,7 @@ FocusScope {
     // a row that loads on (catalog rows, a page at a time): a spinner after the last card while there's more
     property bool more: false
     signal needMore()
-    readonly property bool nearEnd: more && items.length > 0 && (list.currentIndex >= items.length - 4
+    readonly property bool nearEnd: more && !feeding && items.length > 0 && (list.currentIndex >= items.length - 4
         || list.contentX + list.width >= list.originX + list.contentWidth - 3 * (cardW + list.spacing))
     onNearEndChanged: if (nearEnd) needMore()
     property alias currentIndex: list.currentIndex
@@ -49,7 +49,20 @@ FocusScope {
     // what's on screen where it is when the title left from outside it
     ListModel { id: cards }
     property var byKey: ({})
+    // a small chip needs 7 ms for a card: a new row's come one at a time (Main feeds them, the rows on
+    // screen first), 13 at once stood still for five frames
+    property var waiting: []
+    readonly property bool feeding: waiting.length > 0
+    function feed(n) {
+        var now = waiting.slice(0, n)
+        waiting = waiting.slice(n)
+        cards.append(now.map(function (x) { return { cardKey: x } }))
+        // past what the view builds the rest is only keys
+        if (waiting.length && cards.count > (style === "poster" ? 13 : 8)) feed(waiting.length)
+    }
+    Component.onDestruction: win.feedDrop(row)
     function sync() {
+        if (feeding) feed(waiting.length)
         var m = byKey, want = [], used = {}, count = {}, i
         for (i = 0; i < items.length; ++i) {
             var k = keyOf(items[i]), n = count[k] || 0
@@ -61,6 +74,7 @@ FocusScope {
         }
         byKey = m
         if (!cards.count) {
+            if (Theme.smallChip && want.length > 1 && keepIndex === 0) { waiting = want; feed(1); win.feedLater(row); return }
             cards.append(want.map(function (x) { return { cardKey: x } }))
             return
         }
@@ -169,7 +183,7 @@ FocusScope {
         rightMargin: Theme.sideMargin - row.slack
         clip: false
         reuseItems: true
-        cacheBuffer: (Theme.lowMemory ? 500 : 1200) * row.u
+        cacheBuffer: (Theme.dropPages ? 500 : 1200) * row.u
         keyNavigationEnabled: true
         onCurrentIndexChanged: row.remember()
         // the range would chase the current card through its slide
@@ -182,10 +196,13 @@ FocusScope {
         model: cards
         // the next page on its way: a spinner where the next card comes
         footer: Item {
+            id: tail
+            // it turns only on screen: past the edge of every row it redrew the whole page all day long
+            readonly property bool onScreen: row.more && !row.feeding && x < list.contentX + list.width
             width: row.more ? 120 * row.u + list.spacing : 0
             height: row.style === "poster" ? row.cardH : row.cardW * 9 / 16
             Spinner {
-                visible: row.more
+                visible: tail.onScreen
                 x: list.spacing + (120 * row.u - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
                 width: 44 * row.u; height: width

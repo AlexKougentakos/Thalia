@@ -407,6 +407,10 @@ bool Input::swallowed(const QKeyEvent *k)
 
 bool Input::eventFilter(QObject *obj, QEvent *ev)
 {
+    const auto type = ev->type();
+    if (type == QEvent::KeyPress || type == QEvent::TouchBegin || type == QEvent::Wheel || type == QEvent::MouseButtonPress
+        || (type == QEvent::MouseMove && static_cast<QMouseEvent *>(ev)->globalPosition() != m_lastPos))
+        emit used();
     if (ev->type() == QEvent::MouseMove) {
         const QPointF p = static_cast<QMouseEvent *>(ev)->globalPosition();
         if (p != m_lastPos) {

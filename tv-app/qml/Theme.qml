@@ -9,7 +9,8 @@ QtObject {
     // a backdrop copy for glass, ~1000 device px across whatever the screen: a quarter at 4k, half on
     // a phone or at 1080p (a quarter of a phone's points was ~220 px: the frost came out in blocks)
     function copySize(w, h) {
-        var k = Math.min(0.5, Math.max(0.25, 1000 / Math.max(1, w * dpr)))
+        // a small chip: a quarter, the half took it to 40 frames a second
+        var k = smallChip ? 0.25 : Math.min(0.5, Math.max(0.25, 1000 / Math.max(1, w * dpr)))
         return Qt.size(Math.max(1, Math.round(w * dpr * k)), Math.max(1, Math.round(h * dpr * k)))
     }
     // the frost's two blur passes: their taps are one texel of this, so they render at exactly this
@@ -44,6 +45,14 @@ QtObject {
     // built ahead, artwork let go sooner, less looked ahead, a lighter backdrop, playback up to 1080p
     property string lowMode: "auto"
     readonly property bool lowMemory: lowMode === "on" || (lowMode !== "off" && Desktop.lowRam)
+    // really short of memory: a page goes when it's left and is built again on the way back, which stutters.
+    // the tv box runs low memory mode (for its films) but has room for its pages
+    // ...and its chip is small: glass that follows every 4th frame, cards built one at a time
+    readonly property bool smallChip: lowMemory && !android
+    // the shading over a big picture (shaders/hero.frag): behind the rows (0), on a title's page (1), between
+    function heroSide(t) { return Qt.vector4d(0.85 + 0.05 * t, 0.45 + 0.1 * t, 0.52 + 0.08 * t, 0.2 + 0.12 * t) }
+    function heroFoot(t) { return Qt.vector4d(0.28 + 0.17 * t, 0.45 + 0.15 * t, 0.55 + 0.35 * t, 0.75 + 0.05 * t) }
+    readonly property bool dropPages: lowMemory && (android || (Desktop.totalRamMb > 0 && Desktop.totalRamMb < 1600))
     readonly property real backdropScale: lowMemory ? 0.75 : 1
     // posters and stills, many at once: low memory decodes them a little under the screen's density
     readonly property real artDpr: lowMemory ? Math.min(dpr, 1.5) : dpr

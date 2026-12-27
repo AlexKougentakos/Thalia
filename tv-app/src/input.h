@@ -73,6 +73,8 @@ public:
 #endif
 
 signals:
+    // a key, a click, a finger or the mouse moving: someone is here
+    void used();
     // back held for a moment: leave the app
     void holdBack();
     void padKindChanged();

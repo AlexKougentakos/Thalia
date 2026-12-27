@@ -1,0 +1,6 @@
+[Unit]
+Description=Full speed or resting
+StartLimitIntervalSec=0
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tvbox-power

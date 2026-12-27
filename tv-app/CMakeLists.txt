@@ -20,7 +20,7 @@ else()
     # libGL.so.1, not glvnd's libOpenGL + libGLX: minimal installs (and the appimage's hosts)
     # don't always have libOpenGL.so.0
     set(OpenGL_GL_PREFERENCE LEGACY)
-    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui GuiPrivate Network Qml Quick DBus ShaderTools LinguistTools)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui GuiPrivate Network Qml Quick QuickPrivate DBus ShaderTools LinguistTools)
     # the trailer's youtube player in the app for a remote or pad without yt-dlp (a browser can't be
     # closed from the couch): only with the system's qt webengine, never bundled (the appimage has none)
     option(NOONIX_WEBENGINE "in-app web trailers with qt webengine when it's there" ON)
@@ -103,8 +103,8 @@ else()
         COMMAND ${WAYLAND_SCANNER} client-header ${CM_XML} ${CM_GEN}.h
         COMMAND ${WAYLAND_SCANNER} private-code ${CM_XML} ${CM_GEN}.c
         DEPENDS ${CM_XML})
-    list(APPEND SOURCES src/videosurface.cpp ${CM_GEN}.c ${CM_GEN}.h)
-    set(PLATFORM_LIBS Qt6::GuiPrivate PkgConfig::MPV PkgConfig::WL)
+    list(APPEND SOURCES src/videosurface.cpp src/frames.cpp src/frames.h ${CM_GEN}.c ${CM_GEN}.h)
+    set(PLATFORM_LIBS Qt6::GuiPrivate Qt6::QuickPrivate PkgConfig::MPV PkgConfig::WL)
 endif()
 
 qt_add_executable(noonix-tv ${SOURCES})
@@ -151,8 +151,8 @@ qt_add_shaders(noonix-tv "shaders"
     PREFIX "/"
     BATCHABLE
     GLSL "100es,300es,120,150"
-    FILES qml/shaders/glass.vert qml/shaders/edge.vert qml/shaders/glass.frag qml/shaders/blur.frag qml/shaders/art.frag qml/shaders/ring.frag qml/shaders/edge.frag qml/shaders/fade.frag qml/shaders/sidefade.frag qml/shaders/vidtone.frag qml/shaders/splash.frag qml/shaders/lens.frag
-    OUTPUTS shaders/glass.vert.qsb shaders/edge.vert.qsb shaders/glass.frag.qsb shaders/blur.frag.qsb shaders/art.frag.qsb shaders/ring.frag.qsb shaders/edge.frag.qsb shaders/fade.frag.qsb shaders/sidefade.frag.qsb shaders/vidtone.frag.qsb shaders/splash.frag.qsb shaders/lens.frag.qsb)
+    FILES qml/shaders/glass.vert qml/shaders/edge.vert qml/shaders/glass.frag qml/shaders/blur.frag qml/shaders/art.frag qml/shaders/ring.frag qml/shaders/edge.frag qml/shaders/fade.frag qml/shaders/sidefade.frag qml/shaders/vidtone.frag qml/shaders/splash.frag qml/shaders/lens.frag qml/shaders/hero.vert qml/shaders/hero.frag
+    OUTPUTS shaders/glass.vert.qsb shaders/edge.vert.qsb shaders/glass.frag.qsb shaders/blur.frag.qsb shaders/art.frag.qsb shaders/ring.frag.qsb shaders/edge.frag.qsb shaders/fade.frag.qsb shaders/sidefade.frag.qsb shaders/vidtone.frag.qsb shaders/splash.frag.qsb shaders/lens.frag.qsb shaders/hero.vert.qsb shaders/hero.frag.qsb)
 
 # serbian (latin): i18n/*.ts, refreshed by tools/update-translations.sh, built into :/i18n
 # immediate: the deferred call loses the quotes around a build dir with spaces

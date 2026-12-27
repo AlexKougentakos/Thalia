@@ -135,5 +135,10 @@ Item {
         blurMax: Math.round(shade.softness * shade.u)
         blurMultiplier: 0.3
         autoPaddingEnabled: false
+        // kept as a small picture: blurring it again for every frame of anything moving near it was a
+        // third of a small chip's work, and a blur this wide has nothing a quarter size loses
+        layer.enabled: true
+        layer.smooth: true
+        layer.textureSize: Qt.size(Math.max(1, Math.ceil(width / 4)), Math.max(1, Math.ceil(height / 4)))
     }
 }

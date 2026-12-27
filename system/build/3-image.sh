@@ -3,6 +3,8 @@
 # usage: 3-image.sh <wifi.nmconnection> <ssh public key file> <out dir>
 set -euo pipefail
 WIFI=$1; KEY=$2; OUT=$3
+# optional: ZONE (time zone) and COUNTRY (Wi-Fi rules) for the box
+P=$(dirname "$0")/../../private/box.env; [ ! -f "$P" ] || . "$P"; ZONE=${ZONE:-Etc/UTC}; COUNTRY=${COUNTRY:-00}
 W=/var/tmp/tvbox; R=$W/rootfs; B=$W/builder/home/build/out
 umount -l $R/proc $R/sys $R/dev 2>/dev/null || true
 install -m755 $B/usr/bin/noonix-tv $B/usr/bin/noonix-tv-cli $R/usr/bin/
@@ -18,7 +20,7 @@ cp $Q/qml/*.qmltypes $D/qml/ 2>/dev/null || true; du -sh $D
 
 echo tvbox > $R/etc/hostname
 printf '127.0.0.1 localhost\n127.0.1.1 tvbox\n::1 localhost ip6-localhost\n' > $R/etc/hosts
-ln -sf /usr/share/zoneinfo/Europe/Amsterdam $R/etc/localtime; echo Europe/Amsterdam > $R/etc/timezone
+ln -sf /usr/share/zoneinfo/$ZONE $R/etc/localtime; echo $ZONE > $R/etc/timezone
 echo 'LABEL=TVROOT / ext4 noatime,commit=30,errors=remount-ro 0 1' > $R/etc/fstab
 rm -f $R/etc/resolv.conf $R/usr/sbin/policy-rc.d; : > $R/etc/machine-id
 
@@ -31,7 +33,7 @@ rm -f $R/etc/ssh/ssh_host_*
 install -d -m700 $R/etc/NetworkManager/system-connections
 install -m600 $WIFI $R/etc/NetworkManager/system-connections/home.nmconnection
 printf '[connection]\nwifi.powersave=2\n[device]\nwifi.scan-rand-mac-address=no\n' > $R/etc/NetworkManager/conf.d/tvbox.conf
-echo 'options cfg80211 ieee80211_regdom=NL' > $R/etc/modprobe.d/regdom.conf
+echo "options cfg80211 ieee80211_regdom=$COUNTRY" > $R/etc/modprobe.d/regdom.conf
 
 # appliance behaviour: lid closed keeps running, never sleeps
 mkdir -p $R/etc/systemd/logind.conf.d $R/etc/systemd/journald.conf.d
@@ -67,12 +69,14 @@ cat > $R/etc/default/tvbox <<U
 XDG_SESSION_TYPE=wayland
 QT_QPA_PLATFORM=wayland
 LIBVA_DRIVER_NAME=i965
-WLR_NO_HARDWARE_CURSORS=1
+WLR_NO_HARDWARE_CURSORS=0
+LD_PRELOAD=/usr/local/lib/tvbox-direct.so
 NOONIX_LOWRAM=1
 NOONIX_MPV_OPTS=profile=fast,hwdec=vaapi
 NOONIX_VIDEO_BITS=8
 NOONIX_PHONE_PORT=80
 NOONIX_PHONE_DIR=/usr/share/tvbox-phone
+NOONIX_POWER_FILE=/run/tvbox/power
 XCURSOR_THEME=blank
 XCURSOR_SIZE=24
 U
@@ -104,10 +108,10 @@ WantedBy=graphical.target
 U
 
 # start-up helpers: wait for the graphics driver, keep the Wi-Fi connected, watch the interface
-S=$(cd "$(dirname "$0")/../files" && pwd); install -m755 $S/tvbox-wifi $S/tvbox-watch $S/tvbox-gpu $S/tvbox-bootok $S/tvbox-screen $R/usr/local/sbin/; install -m644 $S/tvbox-*.service $R/etc/systemd/system/
+S=$(cd "$(dirname "$0")/../files" && pwd); install -m755 $S/tvbox-wifi $S/tvbox-watch $S/tvbox-gpu $S/tvbox-bootok $S/tvbox-screen $S/tvbox-power $R/usr/local/sbin/; install -m644 $S/tvbox-*.service $S/tvbox-power.path $R/etc/systemd/system/; install -Dm755 $B/tvbox-direct.so $R/usr/local/lib/tvbox-direct.so; install -Dm644 $S/tvbox-power.conf $R/etc/tmpfiles.d/tvbox-power.conf
 mkdir -p $R/etc/systemd/system/tvbox.service.d; printf '[Service]\nExecStartPre=+/usr/local/sbin/tvbox-gpu\nTimeoutStopSec=8\n' > $R/etc/systemd/system/tvbox.service.d/gpu.conf
 
-# SILENT until the owner is back: zero volume, muted player, no beeps
+# starts silent (turn the sound on with tvbox-sound): muted player, no beeps
 echo NOONIX_MUTE=1 >> $R/etc/default/tvbox
 mkdir -p $R/etc/wireplumber/wireplumber.conf.d
 printf 'wireplumber.settings = {\n  device.routes.default-sink-volume = 1.0\n}\n' > $R/etc/wireplumber/wireplumber.conf.d/10-silent.conf
@@ -129,7 +133,7 @@ apt-get update -qq; apt-get install -y -qq --no-install-recommends fonts-dejavu-
 python3 /root/blankcursor.py; rm /root/blankcursor.py; echo net.ipv4.ip_unprivileged_port_start=80 > /etc/sysctl.d/91-phone.conf; mkdir -p /etc/avahi/services; mv /root/tvbox.avahi /etc/avahi/services/tvbox.service
 id tv >/dev/null 2>&1 || useradd -m -s /bin/bash -G video,render,audio,input tv
 passwd -l root >/dev/null
-systemctl enable -q tvbox tvbox-wifi tvbox-watch tvbox-bootok tvbox-screen tvbox-grow ssh-hostkeys ssh NetworkManager systemd-timesyncd; systemctl disable -q seatd 2>/dev/null || true
+systemctl enable -q tvbox-power.path tvbox tvbox-wifi tvbox-watch tvbox-bootok tvbox-screen tvbox-grow ssh-hostkeys ssh NetworkManager systemd-timesyncd; systemctl disable -q seatd 2>/dev/null || true
 echo /opt/qt/lib > /etc/ld.so.conf.d/tvbox-qt.conf; ldconfig
 systemctl set-default -q graphical.target; systemctl mask -q sleep.target suspend.target hibernate.target hybrid-sleep.target getty@tty1.service
 echo "--- missing libraries:"; { ldd /usr/bin/noonix-tv; find /opt/qt -name "*.so*" -type f | xargs -n1 ldd 2>/dev/null; } | grep "not found" | sort | uniq -c || echo none

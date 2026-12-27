@@ -10,7 +10,7 @@ Column {
     property bool shown: false
     opacity: shown ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 160 } }
-    Timer { interval: 150; running: sk.visible && !sk.shown; onTriggered: sk.shown = true }
+    Timer { interval: Theme.smallChip ? 450 : 150; running: sk.visible && !sk.shown; onTriggered: sk.shown = true }
     onVisibleChanged: if (!visible) shown = false
     Rectangle {
         width: sk.cardW

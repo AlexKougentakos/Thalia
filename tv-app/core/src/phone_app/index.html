@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TV Box">
-<title>TV Box</title>
+<meta name="apple-mobile-web-app-title" content="Thalia">
+<title>Thalia</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
@@ -16,10 +16,11 @@
 </head>
 <body>
 <main id="view"></main>
-<div id="mini" hidden></div>
-<nav id="tabs" hidden></nav>
-<div id="sheet" hidden></div>
+<div id="mini" class="off"></div>
+<nav id="tabs" aria-label="Pages" hidden></nav>
+<div id="layers"></div>
 <div id="typer" hidden></div>
+<div id="lost" role="status"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>This page needs JavaScript.</noscript>
 <script src="/app.js"></script>

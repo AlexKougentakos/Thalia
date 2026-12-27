@@ -9,6 +9,8 @@ FocusScope {
     property var blocks: []
     property string error: ""
     property bool busy: false
+    // from the call to the close (opacity comes in and goes out a little later): no page behind takes the keys
+    property bool up: false
     signal closed()
     visible: opacity > 0
     opacity: 0
@@ -17,6 +19,7 @@ FocusScope {
     function show(d) {
         version = d.version || ""; blocks = d.blocks || []; error = ""; busy = false
         flick.contentY = 0
+        up = true
         opacity = 1
         closeBtn.forceActiveFocus()
     }
@@ -24,6 +27,7 @@ FocusScope {
     function open() {
         blocks = []; error = ""; busy = true; version = ""
         flick.contentY = 0
+        up = true
         opacity = 1
         closeBtn.forceActiveFocus()
         Api.call("update.notes", {}, function (ok, d) {
@@ -33,7 +37,8 @@ FocusScope {
         })
     }
     function close() {
-        if (opacity === 0) return
+        if (!up) return
+        up = false
         opacity = 0
         Api.call("update.notesSeen", {})
         closed()

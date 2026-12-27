@@ -15,13 +15,14 @@ Named after the Greek Muse of comedy, whose sign is the laughing theatre mask.
 | `tv-app/core/src/phone_app/` | The phone page. |
 | `tv-app/core/src/remote.rs` | What the phone may do on the TV, and pairing. |
 | `phone-app/android/` | The Android app around the page. |
+| `phone-app/art/` | Service logos and language flags. `python phone-app/art/build.py phone-app/art tv-app/core/src/phone_app/app.js` puts them into the page. |
 | `phone-app/test/` | A pretend TV (`mock.mjs`) and a browser check (`look.mjs`). |
 | `system/build/` | Builds the TV app and the whole system, in order `0` to `3`. |
 | `system/files/` | Helpers and settings that go on the box. |
 | `system/vm/` | Tries the finished system in a virtual machine. |
 | `tools/` | Working on a running box. |
 | `brand/` | Icon drawings. |
-| `private/` | **Never in git.** Signing key and its password, box address, the finished Android app. |
+| `private/` | **Never in git.** Signing key and its password, the finished Android app, and `box.env`: `BOX` (address of the box), `BOX_KEY` (SSH key file), and for building the system `ZONE` (like `Europe/Paris`) and `COUNTRY` (like `FR`). |
 
 ## Everyday work
 

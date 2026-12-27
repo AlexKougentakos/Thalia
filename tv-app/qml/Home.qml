@@ -34,6 +34,9 @@ FocusScope {
     property int topRow: 0
     readonly property real pageY: rows.contentY - rows.originY
     readonly property real heroY: scrolled ? pageY : 0
+    // the picture behind the rows, once it's in and at rest, and whether it's this title's (Main.shareTitle)
+    function stillPicture() { return heroY === 0 ? hero.picture : "" }
+    function stillShows(it) { return hero.key !== "" && hero.key === hero.keyOf(it) }
     // below the bar and the fade
     readonly property real clearY: 210 * u
     PageWheel {
@@ -271,6 +274,7 @@ FocusScope {
         known: home.details
         knownVersion: home.detailsVersion
         band: Math.max(height * 0.475, rows.height)
+        asTitle: win.titleShared && home.visible ? win.titleT : 0
         visible: home.heroY < height
         transform: Translate { y: -home.heroY }
     }
@@ -287,7 +291,7 @@ FocusScope {
         model: home.shown
         spacing: 8 * home.u
         // every row built ahead while idle (about ten): one built on the way down costs ~25 ms
-        cacheBuffer: (Theme.lowMemory ? 1.5 : 6) * parent.height
+        cacheBuffer: (Theme.dropPages ? 1.5 : 6) * parent.height
         // the view is the bottom half of the page: drawn up to the top of the window, or a row
         // would vanish as it leaves the view
         displayMarginBeginning: y

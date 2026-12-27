@@ -1,11 +1,17 @@
 #!/bin/sh
 # Keeps the TV on 1080p. This TV asks for 720p (its "preferred" format) but showed "no signal" with it.
 # Looks when the TV is plugged in, when the interface restarts, and every 30 s in case it missed either.
+# Also darkens the laptop's own screen while the lid is closed. Only its light: with the picture itself off, a film freezes for good.
 H=/sys/class/drm/card0-HDMI-A-1; WANT=1920x1080
 rr() { S=$(ls /run/user/$(id -u tv) 2>/dev/null | grep -E '^wayland-[0-9]+$' | head -1); [ -n "$S" ] && XDG_RUNTIME_DIR=/run/user/$(id -u tv) WAYLAND_DISPLAY=$S timeout 5 setpriv --reuid tv --regid tv --init-groups wlr-randr "$@" 2>/dev/null; }
 now() { rr --output HDMI-A-1 | awk '/^[^ ]/{o=($1=="HDMI-A-1")} o&&/current/{print $1;exit}'; }
+light() { # 0 = on, 4 = off
+  w=0; for f in /proc/acpi/button/lid/*/state; do read -r _ l < $f && [ "$l" = closed ] && w=4; done 2>/dev/null
+  for b in /sys/class/backlight/*/bl_power; do read -r is < $b && [ "$is" != $w ] && echo $w > $b; done 2>/dev/null
+}
 seen=; n=0
 while sleep 2; do
+  light
   n=$((n+1)); [ "$(cat $H/status 2>/dev/null)" = connected ] || { seen=; continue; }
   key="$(cat $H/enabled) $(pgrep -x cage)"
   [ "$key" = "$seen" ] && [ $((n%15)) -ne 0 ] && continue

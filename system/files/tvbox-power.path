@@ -1,0 +1,6 @@
+[Unit]
+Description=Watch whether someone uses the TV
+[Path]
+PathChanged=/run/tvbox/power
+[Install]
+WantedBy=multi-user.target

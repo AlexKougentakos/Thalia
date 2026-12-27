@@ -124,8 +124,15 @@ impl Found {
 const CP1250: &str = "€\u{fffd}‚\u{fffd}„…†‡\u{fffd}‰Š‹ŚŤŽŹ\u{fffd}‘’“”•–—\u{fffd}™š›śťžź\u{a0}ˇ˘Ł¤Ą¦§¨©Ş«¬\u{ad}®Ż°±˛ł´µ¶·¸ąş»Ľ˝ľżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
 const CP1251: &str = "ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—\u{fffd}™љ›њќћџ\u{a0}ЎўЈ¤Ґ¦§Ё©Є«¬\u{ad}®Ї°±Ііґµ¶·ё№є»јЅѕїАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя";
 
-/// old subtitle files are in a windows code page: mostly latin 1250 here, 1251 when the letters
-/// themselves are all high bytes (cyrillic)
+const CP1253: &str = "€\u{fffd}‚ƒ„…†‡\u{fffd}‰\u{fffd}‹\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}‘’“”•–—\u{fffd}™\u{fffd}›\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{a0}΅Ά£¤¥¦§¨©\u{fffd}«¬\u{ad}®―°±²³΄µ¶·ΈΉΊ»Ό½ΎΏΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ\u{fffd}ΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώ\u{fffd}";
+
+/// greek rather than cyrillic: accented vowels inside words (ά έ ή ί), where cyrillic would have a capital
+fn greek(bytes: &[u8], high: usize) -> bool {
+    bytes.windows(2).filter(|w| w[0] >= 0xe0 && (0xdc..=0xdf).contains(&w[1])).count() * 50 > high
+}
+
+/// old subtitle files are in a windows code page: mostly latin 1250 here, 1251 or 1253 when the
+/// letters themselves are all high bytes (cyrillic, greek)
 fn decode(bytes: &[u8]) -> Option<String> {
     let utf16 = |be: bool| {
         let units = bytes[2..].as_chunks::<2>().0.iter().map(|p| if be { u16::from_be_bytes(*p) } else { u16::from_le_bytes(*p) });
@@ -139,7 +146,7 @@ fn decode(bytes: &[u8]) -> Option<String> {
             Err(_) => {
                 let high = bytes.iter().filter(|b| **b >= 0xc0).count();
                 let plain = bytes.iter().filter(|b| b.is_ascii_alphabetic()).count();
-                let table: Vec<char> = (if high > plain { CP1251 } else { CP1250 }).chars().collect();
+                let table: Vec<char> = (if high <= plain { CP1250 } else if greek(bytes, high) { CP1253 } else { CP1251 }).chars().collect();
                 bytes.iter().map(|b| if b.is_ascii() { *b as char } else { table[*b as usize - 0x80] }).collect()
             }
         },
@@ -221,12 +228,12 @@ fn tidy(text: &str) -> String {
 
 /// the last word of the name, past the marks that aren't a language: movie.sr-Latn.forced.srt
 fn guess_lang(name: &str) -> String {
-    const LANGS: [(&str, &[&str]); 16] = [
+    const LANGS: [(&str, &[&str]); 17] = [
         ("en", &["en", "eng", "english"]), ("sr", &["sr", "srp", "scc", "serbian", "srpski"]), ("hr", &["hr", "hrv", "scr", "croatian", "hrvatski"]),
         ("bs", &["bs", "bos", "bosnian", "bosanski"]), ("sl", &["sl", "slv", "slovenian", "slovenski"]), ("mk", &["mk", "mkd", "macedonian", "makedonski"]),
         ("de", &["de", "ger", "deu", "german"]), ("fr", &["fr", "fre", "fra", "french"]), ("es", &["es", "spa", "spanish"]), ("it", &["it", "ita", "italian"]),
         ("ru", &["ru", "rus", "russian"]), ("pt", &["pt", "por", "portuguese"]), ("pl", &["pl", "pol", "polish"]), ("nl", &["nl", "dut", "nld", "dutch"]),
-        ("tr", &["tr", "tur", "turkish"]), ("ja", &["ja", "jpn", "japanese"]),
+        ("tr", &["tr", "tur", "turkish"]), ("ja", &["ja", "jpn", "japanese"]), ("el", &["el", "ell", "gre", "greek"]),
     ];
     const MARKS: [&str; 9] = ["forced", "sdh", "hi", "cc", "latn", "latin", "cyrl", "cyr", "lat"];
     let stem = name.rsplit_once('.').map_or(name, |n| n.0).to_lowercase();
@@ -698,7 +705,7 @@ fn org_code(two: &str) -> Option<&'static str> {
     const B: &[(&str, &str)] = &[
         ("sr", "scc"), ("hr", "hrv"), ("bs", "bos"), ("sl", "slv"), ("mk", "mac"), ("en", "eng"), ("de", "ger"), ("fr", "fre"),
         ("es", "spa"), ("it", "ita"), ("pt", "por"), ("nl", "dut"), ("cs", "cze"), ("sk", "slo"), ("pl", "pol"), ("ru", "rus"),
-        ("uk", "ukr"), ("bg", "bul"), ("ro", "rum"), ("hu", "hun"), ("el", "gre"), ("tr", "tur"), ("ar", "ara"), ("he", "heb"),
+        ("uk", "ukr"), ("bg", "bul"), ("ro", "rum"), ("hu", "hun"), ("el", "ell"), ("tr", "tur"), ("ar", "ara"), ("he", "heb"),
         ("fa", "per"), ("hi", "hin"), ("ja", "jpn"), ("ko", "kor"), ("zh", "chi"), ("vi", "vie"), ("th", "tha"), ("id", "ind"),
         ("ms", "may"), ("sv", "swe"), ("no", "nor"), ("da", "dan"), ("fi", "fin"), ("et", "est"), ("lv", "lav"), ("lt", "lit"),
         ("sq", "alb"), ("is", "ice"), ("ga", "gle"), ("ca", "cat"), ("eu", "baq"), ("gl", "glg"), ("hy", "arm"), ("ka", "geo"),
@@ -1400,9 +1407,12 @@ mod tests {
     fn imported_files_read_right() {
         assert_eq!(CP1250.chars().count(), 128);
         assert_eq!(CP1251.chars().count(), 128);
+        assert_eq!(CP1253.chars().count(), 128);
         // "čćžšđ" in 1250, a word of cyrillic in 1251
         assert_eq!(decode(b"1\n00:00:01,000\nrecenica \xe8\xe6\x9e\x9a\xf0").unwrap(), "1\n00:00:01,000\nrecenica čćžšđ");
         assert_eq!(decode(b"\xf1\xf0\xef\xf1\xea\xe8 \xf2\xe5\xea\xf1\xf2").unwrap(), "српски текст");
+        assert_eq!(decode(b"\xd3\xdf\xe3\xef\xf5\xf1\xe1 \xe4\xe5\xed \xe5\xdf\xed\xe1\xe9 \xe7 \xea\xe1\xeb\xfd\xf4\xe5\xf1\xe7 \xe5\xf0\xe9\xeb\xef\xe3\xde").unwrap(), "Σίγουρα δεν είναι η καλύτερη επιλογή");
+        assert_eq!(decode(b"\xdf \xe7\xed\xe0\xfe. \xdd\xf2\xee \xec\xee\xff \xf1\xe5\xec\xfc\xff, \xef\xee\xfd\xf2\xee\xec\xf3 \xff \xe7\xe4\xe5\xf1\xfc").unwrap(), "Я знаю. Это моя семья, поэтому я здесь");
         assert_eq!(decode("već utf-8".as_bytes()).unwrap(), "već utf-8");
         assert_eq!(decode(b"\xef\xbb\xbfbom").unwrap(), "bom");
         assert_eq!(decode(b"\xff\xfea\0b\0").unwrap(), "ab");
@@ -1593,6 +1603,15 @@ mod tests {
         assert_eq!(p[1].2, Src::Org("3".into(), "https://dl.opensubtitles.org/en/download/src-api/vrf-bb/subencoding-utf8/file/3".into()));
         assert_eq!(org_code("sr"), Some("scc"));
         assert_eq!(org_code("de"), Some("ger"));
+        // every language on offer is known by the site's code and by both three-letter ones
+        for (two, name) in crate::stremio::LANGUAGE_NAMES {
+            assert_eq!(org_code(two).and_then(two_letter).as_deref(), Some(*two), "{name}");
+        }
+        for (tag, two) in [("ell", "el"), ("gre", "el"), ("nld", "nl"), ("ces", "cs"), ("ron", "ro"), ("rum", "ro"), ("mkd", "mk"), ("dan", "da"), ("fin", "fi"), ("deu", "de"), ("fra", "fr"), ("zho", "zh"), ("lit", "lt"), ("vie", "vi")] {
+            assert_eq!(two_letter(tag).as_deref(), Some(two), "{tag}");
+        }
+        // the site knows greek by the other code
+        assert_eq!(org_code("el"), Some("ell"));
         // the hash beats every name match
         let rel = Release { name: "x.mkv".into(), ..Default::default() };
         assert!(match_score(&p[1].1, &rel) >= 60.0);

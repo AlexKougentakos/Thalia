@@ -573,7 +573,9 @@ pub fn streams(c: &Connection, kind: &str, tmdb: i64, season: Option<i64>, episo
             s.local = true;
             s.exact = true;
             // comes over the internet: ranked for what this device plays, like an addon's
-            if crate::realdebrid::is(s.url.as_deref().unwrap_or("")) {
+            if let Some(p) = s.url.as_deref().filter(|p| crate::realdebrid::is(p)) {
+                // the folders name the pack
+                s.about = p.to_owned();
                 s.addon = "Real-Debrid".into();
                 s.local = false;
                 s.cached = Some(true);

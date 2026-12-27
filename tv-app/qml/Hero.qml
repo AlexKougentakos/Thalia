@@ -67,7 +67,9 @@ Item {
 
     // two layers take turns so a new backdrop fades over the old one
     readonly property url wanted: details && details.backdrop ? details.backdrop : (item ? item.backdrop || "" : "")
-    onWantedChanged: follow()
+    // a small chip takes a frame or two to bring a picture this size in: after the rows have come to rest
+    onWantedChanged: if (Theme.smallChip && b0 && b1 && (shown === 0 ? b0 : b1).status === Image.Ready && !win.calm) rested.restart(); else follow()
+    Timer { id: rested; interval: 420; onTriggered: hero.follow() }
     // the layers register as they're built: a picture asked for before that waits for them
     onB1Changed: follow()
     function follow() {
@@ -80,6 +82,9 @@ Item {
     }
     // a new picture before the last fade finished: snap to it, no pile of half fades
     property bool snap: false
+    readonly property string picture: { var b = shown === 0 ? b0 : b1; return b && b.on === 1 ? String(b.source) : "" }
+    // 0..1: the shading of the same picture on the title's own page (Details)
+    property real asTitle: 0
     property double lastSwap: 0
     function show(i) {
         var now = Date.now()
@@ -92,12 +97,12 @@ Item {
         Image {
             id: layer
             readonly property bool front: hero.shown === index
-            anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
+            // drawn by the shader below
+            visible: false
             asynchronous: true
             sourceSize.width: Math.round(hero.width * Theme.dpr * Theme.backdropScale)
-            opacity: front ? 1 : 0
-            Behavior on opacity { enabled: !hero.snap; NumberAnimation { duration: 520; easing.type: Easing.InOutQuad } }
+            property real on: front && status === Image.Ready ? 1 : 0
+            Behavior on on { enabled: !hero.snap; NumberAnimation { duration: 520; easing.type: Easing.InOutQuad } }
             onStatusChanged: if (status === Image.Ready && !front && source == hero.wanted) hero.show(index)
             Component.onCompleted: index === 0 ? hero.b0 = layer : hero.b1 = layer
         }
@@ -105,25 +110,28 @@ Item {
     property Image b0
     property Image b1
 
-    // legibility: dark from the left and towards the rows
-    Rectangle {
+    // the pictures and what keeps the text readable on them (dark from the left and towards the rows): one pass
+    ShaderEffect {
         anchors.fill: parent
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.85) }
-            GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0.52) }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.2) }
-        }
-    }
-    Rectangle {
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: parent.height * 0.72
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0) }
-            GradientStop { position: 0.45; color: Qt.rgba(0.07, 0.059, 0.129, 0.55) }
-            GradientStop { position: 0.75; color: Qt.rgba(0.07, 0.059, 0.129, 0.9) }
-            GradientStop { position: 1.0; color: Theme.deep }
-        }
+        blending: false
+        property var pic0: hero.b0
+        property var pic1: hero.b1
+        property real on0: hero.b0 ? hero.b0.on : 0
+        property real on1: hero.b1 ? hero.b1.on : 0
+        readonly property real boxAr: width / Math.max(1, height)
+        function arOf(i) { return i && i.implicitHeight > 0 ? i.implicitWidth / i.implicitHeight : boxAr }
+        readonly property real ar0: arOf(hero.b0)
+        readonly property real ar1: arOf(hero.b1)
+        property real sx0: Math.min(1, boxAr / ar0)
+        property real sy0: Math.min(1, ar0 / boxAr)
+        property real sx1: Math.min(1, boxAr / ar1)
+        property real sy1: Math.min(1, ar1 / boxAr)
+        property color deep: Theme.deep
+        property vector4d side: Theme.heroSide(hero.asTitle)
+        property vector4d foot: Theme.heroFoot(hero.asTitle)
+        property real footTo: 0.9 + 0.05 * hero.asTitle
+        vertexShader: "qrc:/shaders/hero.vert.qsb"
+        fragmentShader: "qrc:/shaders/hero.frag.qsb"
     }
     // scrolled up, the purple foot eases into the page under it instead of ending on a line
     Rectangle {

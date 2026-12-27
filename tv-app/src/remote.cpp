@@ -617,6 +617,16 @@ void Remote::Raise()
     }
 }
 
+void Desktop::setAwake(bool on)
+{
+    static const QString path = qEnvironmentVariable("NOONIX_POWER_FILE");
+    if (path.isEmpty())
+        return;
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        f.write(on ? "1\n" : "0\n");
+}
+
 void Desktop::devMark(const QString &name)
 {
     static const bool on = qEnvironmentVariableIsSet("NOONIX_FPS");

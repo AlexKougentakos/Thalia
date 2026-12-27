@@ -12,6 +12,8 @@ FocusScope {
     property var onYes: null
     property var onNo: null              // cancel, back or a click outside
     property int choice: 1               // 0 yes, 1 cancel
+    // from the call to the close (opacity comes in and goes out a little later): no page behind takes the keys
+    property bool up: false
     signal closed()
     visible: opacity > 0
     opacity: 0
@@ -19,10 +21,11 @@ FocusScope {
     function open(o) {
         title = o.title || ""; detail = o.detail || ""; okText = o.ok || ""; noText = o.cancel || qsTr("Cancel"); onYes = o.yes || null; onNo = o.no || null
         choice = 1
+        up = true
         opacity = 1
         forceActiveFocus()
     }
-    function close() { var n = onNo; onNo = null; opacity = 0; closed(); if (n) n() }
+    function close() { var n = onNo; onNo = null; up = false; opacity = 0; closed(); if (n) n() }
     function yes() { var f = onYes; onYes = null; onNo = null; close(); if (f) f() }
 
     Glass { anchors.fill: parent; kind: "panel"; radius: 0; refraction: 0; dim: Theme.veil }

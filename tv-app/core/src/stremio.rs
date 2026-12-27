@@ -177,6 +177,9 @@ pub struct Stream {
     /// read from the noonix formatter line, not guessed
     #[serde(skip)]
     pub exact: bool,
+    /// all the addon says about it, a pack's own name too: "HEVC 10bit" is often only there, not on the file
+    #[serde(skip)]
+    pub about: String,
     /// (addon position in the registry, index in that addon's answer)
     #[serde(skip)]
     pub order: (usize, usize),
@@ -239,6 +242,7 @@ pub fn normalize(addon: &str, s: &Value) -> Option<Stream> {
     st.file_idx = s.get("fileIdx").and_then(Value::as_i64);
     st.sources = s.get("sources").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_owned)).collect()).unwrap_or_default();
     st.filename = filename.clone();
+    st.about = desc.to_owned();
     st.title = filename.clone().unwrap_or_else(|| desc.lines().next().unwrap_or(name).trim().to_owned());
     st.size = st.size.or_else(|| hints.get("videoSize").and_then(Value::as_u64)).or_else(|| parse_size(&text));
     st.binge_group = hints.get("bingeGroup").and_then(Value::as_str).map(str::to_owned);
@@ -559,6 +563,16 @@ pub fn iso639_tags(code: &str) -> Vec<String> {
         "zh" => out.push("zho".into()),
         "de" => out.push("deu".into()),
         "fr" => out.push("fra".into()),
+        // both three-letter codes, as subtitle sites and files use either
+        "el" => out.push("ell".into()),
+        "nl" => out.push("nld".into()),
+        "cs" => out.push("ces".into()),
+        "mk" => out.push("mac".into()),
+        "ro" => out.extend(["rum".into(), "ron".into()]),
+        "da" => out.push("dan".into()),
+        "fi" => out.push("fin".into()),
+        "lt" => out.push("lit".into()),
+        "vi" => out.push("vie".into()),
         _ => {}
     }
     out

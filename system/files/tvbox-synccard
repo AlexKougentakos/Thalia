@@ -4,14 +4,14 @@ set -e; [ "$(findmnt -no LABEL /)" = TVOS ] && [ "$(findmnt -no LABEL /card)" = 
 C=/card
 cmp -s /usr/bin/noonix-tv $C/usr/bin/noonix-tv || { cp /usr/bin/noonix-tv $C/usr/bin/noonix-tv.new; mv $C/usr/bin/noonix-tv.new $C/usr/bin/noonix-tv; }
 cmp -s /usr/bin/noonix-tv-cli $C/usr/bin/noonix-tv-cli || cp /usr/bin/noonix-tv-cli $C/usr/bin/
-cp -p /usr/local/sbin/tvbox-* $C/usr/local/sbin/; cp -p /etc/systemd/system/tvbox*.service $C/etc/systemd/system/
+cp -p /usr/local/sbin/tvbox-* $C/usr/local/sbin/; mkdir -p $C/usr/local/lib; cp -p /usr/local/lib/tvbox-direct.so $C/usr/local/lib/; cp -p /etc/systemd/system/tvbox*.service /etc/systemd/system/tvbox-power.path $C/etc/systemd/system/; cp -p /etc/tmpfiles.d/tvbox-power.conf $C/etc/tmpfiles.d/
 mkdir -p $C/etc/systemd/system/tvbox.service.d; printf '[Service]\nExecStartPre=+/usr/local/sbin/tvbox-gpu\nTimeoutStopSec=8\n' > $C/etc/systemd/system/tvbox.service.d/card.conf
 grep -vE '^XDG_(CACHE|STATE)_HOME' /etc/default/tvbox > $C/etc/default/tvbox
 mkdir -p $C/etc/wireplumber/wireplumber.conf.d; cp -p /etc/wireplumber/wireplumber.conf.d/*.conf $C/etc/wireplumber/wireplumber.conf.d/
 cp -p /etc/NetworkManager/conf.d/tvbox.conf $C/etc/NetworkManager/conf.d/; cp -p /etc/NetworkManager/system-connections/*.nmconnection $C/etc/NetworkManager/system-connections/
 mkdir -p $C/etc/pipewire/pipewire.conf.d; cp -p /etc/pipewire/pipewire.conf.d/*.conf $C/etc/pipewire/pipewire.conf.d/
 mkdir -p $C/usr/share/icons $C/etc/avahi/services; cp -p /etc/sysctl.d/91-phone.conf $C/etc/sysctl.d/; cp -a /usr/share/icons/blank $C/usr/share/icons/; rm -rf $C/usr/share/tvbox-phone; cp -a /usr/share/tvbox-phone $C/usr/share/; cp -p /etc/avahi/services/tvbox.service $C/etc/avahi/services/
-for s in wifi watch bootok screen; do ln -sf /etc/systemd/system/tvbox-$s.service $C/etc/systemd/system/multi-user.target.wants/tvbox-$s.service; done
+for s in wifi watch bootok screen; do ln -sf /etc/systemd/system/tvbox-$s.service $C/etc/systemd/system/multi-user.target.wants/tvbox-$s.service; done; ln -sf /etc/systemd/system/tvbox-power.path $C/etc/systemd/system/multi-user.target.wants/tvbox-power.path
 [ -L /etc/systemd/system/multi-user.target.wants/tvbox-fallback.service ] || rm -f $C/etc/systemd/system/multi-user.target.wants/tvbox-fallback.service
 # the saved profile (library, accounts, settings), so the backup is ready to use
 rm -rf $C/home/tv.new; cp -a /home/tv $C/home/tv.new; rm -rf $C/home/tv; mv $C/home/tv.new $C/home/tv
