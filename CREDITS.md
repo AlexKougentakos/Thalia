@@ -11,3 +11,7 @@ The phone app also carries artwork by others (`phone-app/art/`, put into the pag
 language flags from **circle-flags** by HatScripts (MIT, licence next to them) and logo shapes from **Simple Icons** (CC0).
 The logos of Real-Debrid, OpenSubtitles, Torrentio, Comet, MediaFusion, TorrentsDB, TorBox, Stremio, TMDB and the others belong
 to their owners and only show which service is meant; none of them is behind or endorses this project.
+
+The TV pictures in the README are Noonix TV's own. The films in the phone pictures are the open movies of the **Blender Foundation**
+and **Blender Studio** (CC BY), with posters and details from **TMDB**. This project uses the TMDB API but is not endorsed or
+certified by TMDB.
